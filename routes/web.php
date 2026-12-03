@@ -3,9 +3,11 @@
 use App\Http\Controllers\JobListingController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['auth'])->group(function () {
-    Route::resource('jobs', JobListingController::class)->except(['destroy']);
-    Route::patch('/jobs/{job}/status', [JobListingController::class, 'updateStatus'])->name('jobs.status');
-    Route::delete('/jobs/{job}/archive', [JobListingController::class, 'archive'])->name('jobs.archive');
-    Route::post('/jobs/{job}/apply', [JobListingController::class, 'apply'])->name('jobs.apply');
+Route::get('/', function () {
+    return redirect()->route('jobs.index');
 });
+
+Route::resource('jobs', JobListingController::class)->except(['destroy']);
+Route::patch('/jobs/{job}/status', [JobListingController::class, 'updateStatus'])->name('jobs.status');
+Route::delete('/jobs/{job}/archive', [JobListingController::class, 'archive'])->name('jobs.archive');
+Route::post('/jobs/{job}/apply', [JobListingController::class, 'apply'])->name('jobs.apply');
