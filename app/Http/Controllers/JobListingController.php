@@ -27,7 +27,15 @@ class JobListingController extends Controller
 
     public function store(JobListingRequest $request): RedirectResponse
     {
-        $request->user()->jobListings()->create($request->validated());
+        $user = $request->user() ?? \App\Models\User::first();
+
+        if (! $user) {
+            return back()->withErrors([
+                'user_id' => 'Belum ada data pengguna di database. Buat minimal satu user terlebih dahulu.',
+            ]);
+        }
+
+        $user->jobListings()->create($request->validated());
 
         return redirect()->route('jobs.index')
             ->with('success', 'Lowongan berhasil dibuat.');
