@@ -14,3 +14,5 @@ Route::post('/jobs/{job}/apply', [\App\Http\Controllers\ApplicationController::c
 Route::get('/applications', [\App\Http\Controllers\ApplicationController::class, 'index'])->name('applications.index');
 
 Route::patch('/applications/{application}/withdraw', [\App\Http\Controllers\ApplicationController::class, 'withdraw'])->name('applications.withdraw');
+
+Route::get('/jobs/{job}/applicants', [\App\Http\Controllers\ApplicationController::class, 'applicants'])->name('jobs.applicants');

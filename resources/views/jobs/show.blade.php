@@ -39,6 +39,11 @@
                             Edit Lowongan
                         </a>
 
+                        <a href="{{ route('jobs.applicants', $job) }}"
+                           class="inline-flex items-center justify-center rounded-lg border border-[#E2E8F0] bg-white px-4 py-2.5 text-sm font-medium text-[#142C4E] hover:bg-[#F1F5F9] focus:outline-none focus:ring-2 focus:ring-[#3478F6] min-h-[44px]">
+                            Lihat Pelamar
+                        </a>
+
                         @if ($job->status !== 'open')
                             <form action="{{ route('jobs.status', $job) }}" method="POST">
                                 @csrf
