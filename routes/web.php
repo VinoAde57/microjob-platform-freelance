@@ -3,9 +3,7 @@
 use App\Http\Controllers\JobListingController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return redirect()->route('jobs.index');
-});
+Route::get('/', [\App\Http\Controllers\HomeController::class, 'index'])->name('home');
 
 Route::resource('jobs', JobListingController::class)->except(['destroy']);
 Route::patch('/jobs/{job}/status', [JobListingController::class, 'updateStatus'])->name('jobs.status');
