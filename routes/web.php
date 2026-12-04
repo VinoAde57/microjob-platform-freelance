@@ -11,3 +11,4 @@ Route::resource('jobs', JobListingController::class)->except(['destroy']);
 Route::patch('/jobs/{job}/status', [JobListingController::class, 'updateStatus'])->name('jobs.status');
 Route::delete('/jobs/{job}/archive', [JobListingController::class, 'archive'])->name('jobs.archive');
 Route::post('/jobs/{job}/apply', [\App\Http\Controllers\ApplicationController::class, 'store'])->name('jobs.apply');
+Route::get('/applications', [\App\Http\Controllers\ApplicationController::class, 'index'])->name('applications.index');

@@ -44,4 +44,17 @@ class ApplicationController extends Controller
 
         return back()->with('success', 'Lamaran berhasil dikirim.');
     }
+
+    public function index(\Illuminate\Http\Request $request): \Illuminate\Contracts\View\View
+    {
+        // Sementara: kalau belum ada login, pakai user pertama (pola yang sama dengan store() di JobListingController). Hapus saat login sudah ada.
+        $user = $request->user() ?? \App\Models\User::first();
+
+        $applications = Application::with(['jobListing' => fn ($query) => $query->withTrashed()])
+            ->where('user_id', $user?->id)
+            ->latest()
+            ->paginate(10);
+
+        return view('applications.index', compact('applications'));
+    }
 }
