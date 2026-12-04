@@ -54,6 +54,18 @@
                             @endif
                         </div>
                     </div>
+
+                    @if ($application->status === \App\Models\Application::STATUS_PENDING)
+                        <form action="{{ route('applications.withdraw', $application) }}" method="POST" class="mt-4"
+                              onsubmit="return confirm('Yakin ingin menarik lamaran ini?')">
+                            @csrf
+                            @method('PATCH')
+                            <button type="submit"
+                                    class="w-full inline-flex items-center justify-center rounded-lg border border-red-200 bg-white px-4 py-2.5 text-sm font-medium text-red-700 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2 transition-colors min-h-[44px]">
+                                Tarik Lamaran
+                            </button>
+                        </form>
+                    @endif
                 </article>
             @endforeach
         </div>
