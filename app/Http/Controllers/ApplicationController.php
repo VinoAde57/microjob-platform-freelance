@@ -69,4 +69,20 @@ class ApplicationController extends Controller
 
         return back()->with('success', 'Lamaran berhasil ditarik.');
     }
+
+    public function applicants(\Illuminate\Http\Request $request, JobListing $job): \Illuminate\Contracts\View\View
+    {
+        // Sementara: kalau belum ada login, pakai user pertama. Hapus saat login sudah ada.
+        $user = $request->user() ?? \App\Models\User::first();
+
+        // Hanya pemilik lowongan yang boleh melihat pelamar (memakai aturan 'update' dari JobListingPolicy).
+        \Illuminate\Support\Facades\Gate::forUser($user)->authorize('update', $job);
+
+        $applications = Application::with('user')
+            ->where('job_listing_id', $job->id)
+            ->latest()
+            ->paginate(10);
+
+        return view('applications.applicants', compact('job', 'applications'));
+    }
 }
