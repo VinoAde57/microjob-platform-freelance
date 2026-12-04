@@ -57,4 +57,16 @@ class ApplicationController extends Controller
 
         return view('applications.index', compact('applications'));
     }
+
+    public function withdraw(\Illuminate\Http\Request $request, Application $application): \Illuminate\Http\RedirectResponse
+    {
+        // Sementara: kalau belum ada login, pakai user pertama. Hapus saat login sudah ada.
+        $user = $request->user() ?? \App\Models\User::first();
+
+        \Illuminate\Support\Facades\Gate::forUser($user)->authorize('withdraw', $application);
+
+        $application->update(['status' => Application::STATUS_WITHDRAWN]);
+
+        return back()->with('success', 'Lamaran berhasil ditarik.');
+    }
 }

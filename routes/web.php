@@ -12,3 +12,5 @@ Route::patch('/jobs/{job}/status', [JobListingController::class, 'updateStatus']
 Route::delete('/jobs/{job}/archive', [JobListingController::class, 'archive'])->name('jobs.archive');
 Route::post('/jobs/{job}/apply', [\App\Http\Controllers\ApplicationController::class, 'store'])->name('jobs.apply');
 Route::get('/applications', [\App\Http\Controllers\ApplicationController::class, 'index'])->name('applications.index');
+
+Route::patch('/applications/{application}/withdraw', [\App\Http\Controllers\ApplicationController::class, 'withdraw'])->name('applications.withdraw');
