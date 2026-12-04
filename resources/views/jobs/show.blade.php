@@ -1,8 +1,6 @@
 <x-app-layout :title="$job->title . ' — Microjob'">
     <div class="mb-6">
-        <a href="{{ route('jobs.index') }}" class="text-sm font-medium text-[#64748B] hover:text-[#142C4E]">
-            ← Kembali ke Daftar Lowongan
-        </a>
+        <x-buttons.back-link :href="route('jobs.index')">Kembali ke Daftar Lowongan</x-buttons.back-link>
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
