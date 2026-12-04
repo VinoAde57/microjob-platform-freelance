@@ -43,6 +43,32 @@
                             <p class="text-sm text-[#64748B]">Pelamar tidak menyertakan pesan.</p>
                         @endif
                     </div>
+
+                    @if ($application->status === \App\Models\Application::STATUS_PENDING)
+                        <div class="mt-4 grid grid-cols-2 gap-3">
+                            <form action="{{ route('applications.decide', $application) }}" method="POST"
+                                  onsubmit="return confirm('Terima pelamar ini?')">
+                                @csrf
+                                @method('PATCH')
+                                <input type="hidden" name="status" value="accepted">
+                                <button type="submit"
+                                        class="w-full inline-flex items-center justify-center rounded-lg bg-[#16A078] px-4 py-2.5 text-sm font-medium text-white hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#16A078] focus:ring-offset-2 transition-colors min-h-[44px]">
+                                    Terima
+                                </button>
+                            </form>
+
+                            <form action="{{ route('applications.decide', $application) }}" method="POST"
+                                  onsubmit="return confirm('Tolak pelamar ini?')">
+                                @csrf
+                                @method('PATCH')
+                                <input type="hidden" name="status" value="rejected">
+                                <button type="submit"
+                                        class="w-full inline-flex items-center justify-center rounded-lg border border-red-200 bg-white px-4 py-2.5 text-sm font-medium text-red-700 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2 transition-colors min-h-[44px]">
+                                    Tolak
+                                </button>
+                            </form>
+                        </div>
+                    @endif
                 </article>
             @endforeach
         </div>

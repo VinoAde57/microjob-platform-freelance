@@ -16,3 +16,5 @@ Route::get('/applications', [\App\Http\Controllers\ApplicationController::class,
 Route::patch('/applications/{application}/withdraw', [\App\Http\Controllers\ApplicationController::class, 'withdraw'])->name('applications.withdraw');
 
 Route::get('/jobs/{job}/applicants', [\App\Http\Controllers\ApplicationController::class, 'applicants'])->name('jobs.applicants');
+
+Route::patch('/applications/{application}/decision', [\App\Http\Controllers\ApplicationController::class, 'decide'])->name('applications.decide');

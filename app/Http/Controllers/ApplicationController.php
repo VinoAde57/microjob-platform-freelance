@@ -85,4 +85,24 @@ class ApplicationController extends Controller
 
         return view('applications.applicants', compact('job', 'applications'));
     }
+
+    public function decide(\Illuminate\Http\Request $request, Application $application): \Illuminate\Http\RedirectResponse
+    {
+        // Sementara: kalau belum ada login, pakai user pertama. Hapus saat login sudah ada.
+        $user = $request->user() ?? \App\Models\User::first();
+
+        \Illuminate\Support\Facades\Gate::forUser($user)->authorize('decide', $application);
+
+        $validated = $request->validate([
+            'status' => ['required', 'in:accepted,rejected'],
+        ]);
+
+        $application->update(['status' => $validated['status']]);
+
+        $message = $validated['status'] === Application::STATUS_ACCEPTED
+            ? 'Lamaran berhasil diterima.'
+            : 'Lamaran berhasil ditolak.';
+
+        return back()->with('success', $message);
+    }
 }
