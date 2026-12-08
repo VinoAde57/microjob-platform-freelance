@@ -22,5 +22,6 @@ Route::get('/workers/{worker}', [WorkerSkillController::class, 'show'])->name('w
 Route::patch('/applications/{application}/withdraw', [\App\Http\Controllers\ApplicationController::class, 'withdraw'])->name('applications.withdraw');
 
 Route::get('/jobs/{job}/applicants', [\App\Http\Controllers\ApplicationController::class, 'applicants'])->name('jobs.applicants');
+Route::get('/jobs/{job}/applicants/{application}/worker-profile', [\App\Http\Controllers\ApplicationController::class, 'workerProfile'])->name('jobs.applicants.worker-profile');
 
 Route::patch('/applications/{application}/decision', [\App\Http\Controllers\ApplicationController::class, 'decide'])->name('applications.decide');
