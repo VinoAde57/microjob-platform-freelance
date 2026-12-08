@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests;
 
-use App\Models\User;
 use App\Models\WorkerSkill;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
@@ -11,13 +10,16 @@ class StoreWorkerSkillRequest extends FormRequest
 {
     public function authorize(): bool
     {
+        $user = $this->user();
         $skill = $this->route('skill');
+
+        if (! $user) {
+            return false;
+        }
 
         if (! $skill instanceof WorkerSkill) {
             return true;
         }
-
-        $user = $this->user() ?? User::first();
 
         return $user && (int) $skill->user_id === (int) $user->id;
     }
@@ -52,7 +54,7 @@ class StoreWorkerSkillRequest extends FormRequest
     public function after(): array
     {
         return [function (Validator $validator): void {
-            $user = $this->user() ?? User::first();
+            $user = $this->user();
             $name = trim((string) $this->input('name'));
             $skill = $this->route('skill');
 

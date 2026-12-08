@@ -7,7 +7,7 @@
 
         @if (! $user)
             <div role="alert" class="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
-                Belum ada akun worker. Buat minimal satu pengguna terlebih dahulu.
+                Sesi worker tidak ditemukan. Silakan masuk untuk mengelola keahlian Anda.
             </div>
         @else
             <form action="{{ route('worker.skills.store') }}" method="POST" class="rounded-xl border border-[#E2E8F0] bg-white p-5 sm:p-6">

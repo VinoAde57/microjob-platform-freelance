@@ -14,7 +14,7 @@ class WorkerSkillController extends Controller
 {
     public function index(Request $request): View
     {
-        $user = $request->user() ?? User::first();
+        $user = $request->user();
         $skills = $user?->workerSkills()->latest()->get() ?? collect();
 
         return view('worker.skills.index', compact('skills', 'user'));
@@ -40,11 +40,11 @@ class WorkerSkillController extends Controller
 
     public function store(StoreWorkerSkillRequest $request): RedirectResponse
     {
-        $user = $request->user() ?? User::first();
+        $user = $request->user();
 
         if (! $user) {
             return back()->withErrors([
-                'user_id' => 'Belum ada data pengguna di database. Buat minimal satu user terlebih dahulu.',
+                'auth' => 'Silakan masuk sebagai worker untuk menambahkan keahlian.',
             ]);
         }
 
@@ -89,7 +89,7 @@ class WorkerSkillController extends Controller
 
     private function authorizeOwnership(Request $request, WorkerSkill $skill): void
     {
-        $user = $request->user() ?? User::first();
+        $user = $request->user();
 
         abort_unless($user && (int) $skill->user_id === (int) $user->id, 403);
     }
