@@ -48,7 +48,12 @@ class User extends Authenticatable
         ];
     }
     public function jobListings(): HasMany
-{
-    return $this->hasMany(JobListing::class);
-}
+    {
+        return $this->hasMany(JobListing::class);
+    }
+
+    public function workerSkills(): HasMany
+    {
+        return $this->hasMany(WorkerSkill::class);
+    }
 }

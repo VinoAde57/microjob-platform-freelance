@@ -10,6 +10,7 @@
         <nav aria-label="Navigasi utama" class="hidden items-center gap-6 text-sm font-medium md:flex">
             <a href="{{ route('home') }}" class="text-[#142C4E] hover:text-[#3478F6]">Beranda</a>
             <a href="{{ route('jobs.index') }}" class="text-[#64748B] hover:text-[#142C4E]">Cari Pekerjaan</a>
+            <a href="{{ route('worker.skills.index') }}" class="text-[#64748B] hover:text-[#142C4E]">Keahlian Saya</a>
             <a href="{{ route('home') }}#cara-kerja" class="text-[#64748B] hover:text-[#142C4E]">Cara Kerja</a>
         </nav>
 
@@ -27,6 +28,7 @@
                 <div class="absolute inset-x-0 top-full flex flex-col border-b border-[#E2E8F0] bg-white px-4 pb-3 pt-1 sm:px-6">
                     <a href="{{ route('home') }}" class="border-b border-[#F1F5F9] py-3 text-base font-medium text-[#142C4E]">Beranda</a>
                     <a href="{{ route('jobs.index') }}" class="border-b border-[#F1F5F9] py-3 text-base font-medium text-[#142C4E]">Cari Pekerjaan</a>
+                    <a href="{{ route('worker.skills.index') }}" class="border-b border-[#F1F5F9] py-3 text-base font-medium text-[#142C4E]">Keahlian Saya</a>
                     <a href="{{ route('home') }}#cara-kerja" class="border-b border-[#F1F5F9] py-3 text-base font-medium text-[#142C4E]">Cara Kerja</a>
                     <a href="#" class="py-3 text-base font-medium text-[#142C4E]">Masuk</a>
                 </div>
