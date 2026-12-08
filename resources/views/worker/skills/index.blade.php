@@ -38,9 +38,23 @@
                         <p class="mt-1 text-sm text-[#64748B]">Keahlian yang ditambahkan akan tampil di sini.</p>
                     </div>
                 @else
-                    <ul class="mt-4 flex flex-wrap gap-3">
+                    <ul class="mt-4 space-y-3">
                         @foreach ($skills as $skill)
-                            <li class="rounded-full border border-[#D8E5FB] bg-[#EEF4FE] px-4 py-2 text-sm font-medium text-[#2457A7]">{{ $skill->name }}</li>
+                            <li class="flex flex-col gap-3 rounded-xl border border-[#E2E8F0] bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
+                                <span class="font-medium text-[#142C4E]">{{ $skill->name }}</span>
+                                <div class="flex items-center gap-2">
+                                    <a href="{{ route('worker.skills.edit', $skill) }}" class="inline-flex min-h-[40px] items-center justify-center rounded-lg border border-[#CBD5E1] px-4 text-sm font-semibold text-[#142C4E] hover:bg-[#F1F5F9] focus:outline-none focus:ring-2 focus:ring-[#3478F6]">
+                                        Edit
+                                    </a>
+                                    <form action="{{ route('worker.skills.destroy', $skill) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus keahlian ini?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="inline-flex min-h-[40px] items-center justify-center rounded-lg border border-red-200 px-4 text-sm font-semibold text-red-700 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-600">
+                                            Hapus
+                                        </button>
+                                    </form>
+                                </div>
+                            </li>
                         @endforeach
                     </ul>
                 @endif

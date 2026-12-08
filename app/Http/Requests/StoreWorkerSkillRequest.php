@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\User;
+use App\Models\WorkerSkill;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
 
@@ -10,7 +11,15 @@ class StoreWorkerSkillRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        $skill = $this->route('skill');
+
+        if (! $skill instanceof WorkerSkill) {
+            return true;
+        }
+
+        $user = $this->user() ?? User::first();
+
+        return $user && (int) $skill->user_id === (int) $user->id;
     }
 
     public function rules(): array
@@ -41,8 +50,16 @@ class StoreWorkerSkillRequest extends FormRequest
         return [function (Validator $validator): void {
             $user = $this->user() ?? User::first();
             $name = trim((string) $this->input('name'));
+            $skill = $this->route('skill');
 
-            if ($user && $name !== '' && $user->workerSkills()->where('skill_key', mb_strtolower($name))->exists()) {
+            $duplicate = $user?->workerSkills()
+                ->where('skill_key', mb_strtolower($name));
+
+            if ($skill instanceof WorkerSkill) {
+                $duplicate?->where('id', '!=', $skill->id);
+            }
+
+            if ($duplicate && $name !== '' && $duplicate->exists()) {
                 $validator->errors()->add('name', 'Keahlian tersebut sudah ada di daftar Anda.');
             }
         }];

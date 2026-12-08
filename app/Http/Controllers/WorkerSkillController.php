@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreWorkerSkillRequest;
 use App\Models\User;
+use App\Models\WorkerSkill;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -48,5 +49,39 @@ class WorkerSkillController extends Controller
         ]);
 
         return redirect()->route('worker.skills.index')->with('success', 'Keahlian berhasil ditambahkan.');
+    }
+
+    public function edit(Request $request, WorkerSkill $skill): View
+    {
+        $this->authorizeOwnership($request, $skill);
+
+        return view('worker.skills.edit', compact('skill'));
+    }
+
+    public function update(StoreWorkerSkillRequest $request, WorkerSkill $skill): RedirectResponse
+    {
+        $name = trim($request->validated('name'));
+
+        $skill->update([
+            'name' => $name,
+            'skill_key' => mb_strtolower($name),
+        ]);
+
+        return redirect()->route('worker.skills.index')->with('success', 'Keahlian berhasil diperbarui.');
+    }
+
+    public function destroy(Request $request, WorkerSkill $skill): RedirectResponse
+    {
+        $this->authorizeOwnership($request, $skill);
+        $skill->delete();
+
+        return redirect()->route('worker.skills.index')->with('success', 'Keahlian berhasil dihapus.');
+    }
+
+    private function authorizeOwnership(Request $request, WorkerSkill $skill): void
+    {
+        $user = $request->user() ?? User::first();
+
+        abort_unless($user && (int) $skill->user_id === (int) $user->id, 403);
     }
 }
