@@ -21,7 +21,11 @@
                             {{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($worker->name, 0, 1)) }}
                         </span>
                         <div class="min-w-0">
-                            <h2 class="truncate text-lg font-semibold text-[#142C4E]">{{ $worker->name }}</h2>
+                            <h2 class="truncate text-lg font-semibold text-[#142C4E]">
+                                <a href="{{ route('workers.show', $worker) }}" class="hover:text-[#3478F6] focus:outline-none focus:underline">
+                                    {{ $worker->name }}
+                                </a>
+                            </h2>
                             <p class="text-sm text-[#64748B]">{{ $worker->workerSkills->count() }} keahlian</p>
                         </div>
                     </div>

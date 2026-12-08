@@ -17,6 +17,7 @@ Route::get('/worker/skills/{skill}/edit', [WorkerSkillController::class, 'edit']
 Route::patch('/worker/skills/{skill}', [WorkerSkillController::class, 'update'])->name('worker.skills.update');
 Route::delete('/worker/skills/{skill}', [WorkerSkillController::class, 'destroy'])->name('worker.skills.destroy');
 Route::get('/workers/skills', [WorkerSkillController::class, 'directory'])->name('workers.skills.index');
+Route::get('/workers/{worker}', [WorkerSkillController::class, 'show'])->name('workers.show');
 
 Route::patch('/applications/{application}/withdraw', [\App\Http\Controllers\ApplicationController::class, 'withdraw'])->name('applications.withdraw');
 

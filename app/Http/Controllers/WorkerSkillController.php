@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreWorkerSkillRequest;
 use App\Models\User;
 use App\Models\WorkerSkill;
-use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -24,11 +24,18 @@ class WorkerSkillController extends Controller
     {
         $workers = User::query()
             ->whereHas('workerSkills')
-            ->with(['workerSkills' => fn (Builder $query) => $query->orderBy('name')])
+            ->with(['workerSkills' => fn (HasMany $query) => $query->orderBy('name')])
             ->orderBy('name')
             ->paginate(12);
 
         return view('worker.skills.directory', compact('workers'));
+    }
+
+    public function show(User $worker): View
+    {
+        $worker->load(['workerSkills' => fn (HasMany $query) => $query->orderBy('name')]);
+
+        return view('worker.skills.show', compact('worker'));
     }
 
     public function store(StoreWorkerSkillRequest $request): RedirectResponse
