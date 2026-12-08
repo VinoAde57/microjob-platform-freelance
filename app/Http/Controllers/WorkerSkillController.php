@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreWorkerSkillRequest;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -16,6 +17,17 @@ class WorkerSkillController extends Controller
         $skills = $user?->workerSkills()->latest()->get() ?? collect();
 
         return view('worker.skills.index', compact('skills', 'user'));
+    }
+
+    public function directory(): View
+    {
+        $workers = User::query()
+            ->whereHas('workerSkills')
+            ->with(['workerSkills' => fn (Builder $query) => $query->orderBy('name')])
+            ->orderBy('name')
+            ->paginate(12);
+
+        return view('worker.skills.directory', compact('workers'));
     }
 
     public function store(StoreWorkerSkillRequest $request): RedirectResponse

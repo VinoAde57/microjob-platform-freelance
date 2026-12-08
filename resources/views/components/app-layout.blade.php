@@ -48,6 +48,9 @@
                 <a href="{{ route('worker.skills.index') }}" class="text-[#64748B] hover:text-[#142C4E] transition-colors">
                     Keahlian Saya
                 </a>
+                <a href="{{ route('workers.skills.index') }}" class="text-[#64748B] hover:text-[#142C4E] transition-colors">
+                    Keahlian Worker
+                </a>
             </nav>
         </div>
     </header>

@@ -11,6 +11,7 @@
             <a href="{{ route('home') }}" class="text-[#142C4E] hover:text-[#3478F6]">Beranda</a>
             <a href="{{ route('jobs.index') }}" class="text-[#64748B] hover:text-[#142C4E]">Cari Pekerjaan</a>
             <a href="{{ route('worker.skills.index') }}" class="text-[#64748B] hover:text-[#142C4E]">Keahlian Saya</a>
+            <a href="{{ route('workers.skills.index') }}" class="text-[#64748B] hover:text-[#142C4E]">Keahlian Worker</a>
             <a href="{{ route('home') }}#cara-kerja" class="text-[#64748B] hover:text-[#142C4E]">Cara Kerja</a>
         </nav>
 
@@ -29,6 +30,7 @@
                     <a href="{{ route('home') }}" class="border-b border-[#F1F5F9] py-3 text-base font-medium text-[#142C4E]">Beranda</a>
                     <a href="{{ route('jobs.index') }}" class="border-b border-[#F1F5F9] py-3 text-base font-medium text-[#142C4E]">Cari Pekerjaan</a>
                     <a href="{{ route('worker.skills.index') }}" class="border-b border-[#F1F5F9] py-3 text-base font-medium text-[#142C4E]">Keahlian Saya</a>
+                    <a href="{{ route('workers.skills.index') }}" class="border-b border-[#F1F5F9] py-3 text-base font-medium text-[#142C4E]">Keahlian Worker</a>
                     <a href="{{ route('home') }}#cara-kerja" class="border-b border-[#F1F5F9] py-3 text-base font-medium text-[#142C4E]">Cara Kerja</a>
                     <a href="#" class="py-3 text-base font-medium text-[#142C4E]">Masuk</a>
                 </div>

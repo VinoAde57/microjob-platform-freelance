@@ -13,6 +13,7 @@ Route::post('/jobs/{job}/apply', [\App\Http\Controllers\ApplicationController::c
 Route::get('/applications', [\App\Http\Controllers\ApplicationController::class, 'index'])->name('applications.index');
 Route::get('/worker/skills', [WorkerSkillController::class, 'index'])->name('worker.skills.index');
 Route::post('/worker/skills', [WorkerSkillController::class, 'store'])->name('worker.skills.store');
+Route::get('/workers/skills', [WorkerSkillController::class, 'directory'])->name('workers.skills.index');
 
 Route::patch('/applications/{application}/withdraw', [\App\Http\Controllers\ApplicationController::class, 'withdraw'])->name('applications.withdraw');
 
