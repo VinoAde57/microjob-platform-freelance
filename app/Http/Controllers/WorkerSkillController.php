@@ -46,6 +46,7 @@ class WorkerSkillController extends Controller
         $user->workerSkills()->create([
             'name' => $name,
             'skill_key' => mb_strtolower($name),
+            'portfolio_url' => $request->validated('portfolio_url') ?: null,
         ]);
 
         return redirect()->route('worker.skills.index')->with('success', 'Keahlian berhasil ditambahkan.');
@@ -65,6 +66,7 @@ class WorkerSkillController extends Controller
         $skill->update([
             'name' => $name,
             'skill_key' => mb_strtolower($name),
+            'portfolio_url' => $request->validated('portfolio_url') ?: null,
         ]);
 
         return redirect()->route('worker.skills.index')->with('success', 'Keahlian berhasil diperbarui.');

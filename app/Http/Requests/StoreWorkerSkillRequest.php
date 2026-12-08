@@ -32,6 +32,7 @@ class StoreWorkerSkillRequest extends FormRequest
                 'max:50',
                 'regex:/^[\pL\pN][\pL\pN\s.+#&\/-]*$/u',
             ],
+            'portfolio_url' => ['nullable', 'string', 'max:2048', 'url:http,https'],
         ];
     }
 
@@ -42,6 +43,9 @@ class StoreWorkerSkillRequest extends FormRequest
             'name.min' => 'Nama keahlian harus terdiri dari minimal 2 karakter.',
             'name.max' => 'Nama keahlian maksimal 50 karakter.',
             'name.regex' => 'Gunakan huruf, angka, spasi, atau tanda . + # & / - untuk nama keahlian.',
+            'portfolio_url.string' => 'Tautan portofolio harus berupa teks URL yang valid.',
+            'portfolio_url.max' => 'Tautan portofolio maksimal 2048 karakter.',
+            'portfolio_url.url' => 'Masukkan URL lengkap yang valid, diawali dengan http:// atau https://.',
         ];
     }
 

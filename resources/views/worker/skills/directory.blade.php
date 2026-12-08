@@ -28,7 +28,14 @@
 
                     <ul class="mt-5 flex flex-wrap gap-2" aria-label="Daftar keahlian {{ $worker->name }}">
                         @foreach ($worker->workerSkills as $skill)
-                            <li class="rounded-full border border-[#D8E5FB] bg-[#EEF4FE] px-3 py-1.5 text-sm font-medium text-[#2457A7]">{{ $skill->name }}</li>
+                            <li class="flex flex-col items-start gap-1 rounded-xl border border-[#D8E5FB] bg-[#EEF4FE] px-3 py-2 text-sm font-medium text-[#2457A7]">
+                                <span>{{ $skill->name }}</span>
+                                @if ($skill->portfolio_url)
+                                    <a href="{{ $skill->portfolio_url }}" target="_blank" rel="noopener noreferrer" class="break-all text-xs font-medium text-[#3478F6] underline">
+                                        Lihat bukti keahlian
+                                    </a>
+                                @endif
+                            </li>
                         @endforeach
                     </ul>
                 </article>

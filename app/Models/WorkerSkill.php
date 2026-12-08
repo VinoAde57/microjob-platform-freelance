@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class WorkerSkill extends Model
 {
-    protected $fillable = ['name', 'skill_key'];
+    protected $fillable = ['name', 'skill_key', 'portfolio_url'];
 
     public function user(): BelongsTo
     {
