@@ -7,6 +7,7 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class User extends Authenticatable
@@ -48,7 +49,22 @@ class User extends Authenticatable
         ];
     }
     public function jobListings(): HasMany
-{
-    return $this->hasMany(JobListing::class);
-}
+    {
+        return $this->hasMany(JobListing::class);
+    }
+
+    public function workerSkills(): HasMany
+    {
+        return $this->hasMany(WorkerSkill::class);
+    }
+
+    public function skillAssessmentsGiven(): HasMany
+    {
+        return $this->hasMany(SkillAssessment::class, 'assessor_id');
+    }
+
+    public function skillAssessmentsReceived(): HasManyThrough
+    {
+        return $this->hasManyThrough(SkillAssessment::class, WorkerSkill::class);
+    }
 }
