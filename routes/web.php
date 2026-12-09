@@ -25,3 +25,12 @@ Route::get('/jobs/{job}/applicants', [\App\Http\Controllers\ApplicationControlle
 Route::get('/jobs/{job}/applicants/{application}/worker-profile', [\App\Http\Controllers\ApplicationController::class, 'workerProfile'])->name('jobs.applicants.worker-profile');
 
 Route::patch('/applications/{application}/decision', [\App\Http\Controllers\ApplicationController::class, 'decide'])->name('applications.decide');
+
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [\App\Http\Controllers\AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [\App\Http\Controllers\AuthController::class, 'login'])->name('login.store');
+    Route::get('/register', [\App\Http\Controllers\AuthController::class, 'showRegister'])->name('register');
+    Route::post('/register', [\App\Http\Controllers\AuthController::class, 'register'])->name('register.store');
+});
+
+Route::post('/logout', [\App\Http\Controllers\AuthController::class, 'logout'])->middleware('auth')->name('logout');
