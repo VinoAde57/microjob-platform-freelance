@@ -26,6 +26,12 @@
         </a>
 
         <div class="rounded-xl border border-[#E2E8F0] bg-white p-6 sm:p-8">
+            @if ($errors->has('google'))
+                <div role="alert" class="mb-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                    {{ $errors->first('google') }}
+                </div>
+            @endif
+
             {{ $slot }}
         </div>
 
