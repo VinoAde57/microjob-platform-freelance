@@ -31,4 +31,9 @@ class Application extends Model
     {
         return $this->belongsTo(JobListing::class);
     }
+    use Illuminate\Database\Eloquent\Relations\HasOne;
+        public function contract(): HasOne
+    {
+        return $this->hasOne(Contract::class);
+    }
 }

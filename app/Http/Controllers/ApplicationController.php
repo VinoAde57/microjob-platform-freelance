@@ -86,6 +86,19 @@ class ApplicationController extends Controller
         return view('applications.applicants', compact('job', 'applications'));
     }
 
+    public function workerProfile(\Illuminate\Http\Request $request, JobListing $job, Application $application): \Illuminate\Contracts\View\View
+    {
+        $user = $request->user() ?? \App\Models\User::first();
+        \Illuminate\Support\Facades\Gate::forUser($user)->authorize('update', $job);
+
+        abort_unless((int) $application->job_listing_id === (int) $job->id, 404);
+
+        $application->load(['user.workerSkills']);
+        $worker = $application->user;
+
+        return view('applications.worker-profile', compact('job', 'worker'));
+    }
+
     public function decide(\Illuminate\Http\Request $request, Application $application): \Illuminate\Http\RedirectResponse
     {
         // Sementara: kalau belum ada login, pakai user pertama. Hapus saat login sudah ada.

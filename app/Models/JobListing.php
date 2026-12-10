@@ -41,4 +41,9 @@ class JobListing extends Model
     {
         return $this->status === 'open' && ($this->deadline->isFuture() || $this->deadline->isToday());
     }
+    use Illuminate\Database\Eloquent\Relations\HasMany;
+    public function contracts(): HasMany
+    {
+        return $this->hasMany(Contract::class);
+    }
 }

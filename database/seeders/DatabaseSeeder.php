@@ -21,5 +21,9 @@ class DatabaseSeeder extends Seeder
             'name' => 'Test User',
             'email' => 'test@example.com',
         ]);
+
+        $this->call(SkillAssessmentSeeder::class);
     }
+            $this->call(SkillAssessmentSeeder::class);
+        $this->call(ContractSeeder::class);   // <- baris tambahan
 }

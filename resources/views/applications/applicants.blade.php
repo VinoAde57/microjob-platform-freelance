@@ -37,8 +37,12 @@
                     </div>
 
                     <div class="mt-4 pt-4 border-t border-[#E2E8F0]">
+                        <a href="{{ route('jobs.applicants.worker-profile', [$job, $application]) }}"
+                           class="inline-flex min-h-[40px] items-center text-sm font-semibold text-[#3478F6] hover:underline focus:outline-none focus:ring-2 focus:ring-[#3478F6]">
+                            Lihat profil dan keahlian worker
+                        </a>
                         @if ($application->message)
-                            <p class="text-sm text-[#172B4D] whitespace-pre-line">{{ $application->message }}</p>
+                            <p class="mt-3 text-sm text-[#172B4D] whitespace-pre-line">{{ $application->message }}</p>
                         @else
                             <p class="text-sm text-[#64748B]">Pelamar tidak menyertakan pesan.</p>
                         @endif
