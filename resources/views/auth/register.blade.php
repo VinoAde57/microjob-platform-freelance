@@ -35,6 +35,18 @@
             @enderror
         </div>
 
+        <div>
+            <label for="email" class="text-sm font-semibold text-[#142C4E]">Email <span class="font-normal text-[#64748B]">(opsional)</span></label>
+            <input id="email" name="email" type="email" autocomplete="email" value="{{ old('email') }}" placeholder="nama@email.com"
+                   class="mt-2 {{ $field }} {{ $errors->has('email') ? 'border-red-500' : 'border-[#E2E8F0]' }}"
+                   @error('email') aria-invalid="true" aria-describedby="email-error" @enderror>
+            @error('email')
+                <p id="email-error" class="mt-1 text-sm text-red-700">{{ $message }}</p>
+            @else
+                <p class="mt-1 text-xs text-[#64748B]">Dipakai untuk mengatur ulang kata sandi jika Anda lupa.</p>
+            @enderror
+        </div>
+
         <x-forms.password-input id="password" name="password" label="Kata sandi" autocomplete="new-password" hint="Minimal 8 karakter." />
         <x-forms.password-input id="password_confirmation" name="password_confirmation" label="Ulangi kata sandi" autocomplete="new-password" />
 

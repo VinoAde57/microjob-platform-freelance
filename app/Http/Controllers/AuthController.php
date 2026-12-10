@@ -58,6 +58,7 @@ class AuthController extends Controller
         $user = new User();
         $user->name = $data['name'];
         $user->phone = $data['phone'];
+        $user->email = $data['email'] ?? null;
         $user->password = Hash::make($data['password']);
         $user->save();
 
