@@ -23,7 +23,6 @@ class DatabaseSeeder extends Seeder
         ]);
 
         $this->call(SkillAssessmentSeeder::class);
+        $this->call(ContractSeeder::class);
     }
-            $this->call(SkillAssessmentSeeder::class);
-        $this->call(ContractSeeder::class);   // <- baris tambahan
 }
