@@ -47,8 +47,7 @@ class ApplicationController extends Controller
 
     public function index(\Illuminate\Http\Request $request): \Illuminate\Contracts\View\View
     {
-        // Sementara: kalau belum ada login, pakai user pertama (pola yang sama dengan store() di JobListingController). Hapus saat login sudah ada.
-        $user = $request->user() ?? \App\Models\User::first();
+        $user = $request->user();
 
         $applications = Application::with(['jobListing' => fn ($query) => $query->withTrashed()])
             ->where('user_id', $user?->id)
@@ -60,8 +59,7 @@ class ApplicationController extends Controller
 
     public function withdraw(\Illuminate\Http\Request $request, Application $application): \Illuminate\Http\RedirectResponse
     {
-        // Sementara: kalau belum ada login, pakai user pertama. Hapus saat login sudah ada.
-        $user = $request->user() ?? \App\Models\User::first();
+        $user = $request->user();
 
         \Illuminate\Support\Facades\Gate::forUser($user)->authorize('withdraw', $application);
 
@@ -72,8 +70,7 @@ class ApplicationController extends Controller
 
     public function applicants(\Illuminate\Http\Request $request, JobListing $job): \Illuminate\Contracts\View\View
     {
-        // Sementara: kalau belum ada login, pakai user pertama. Hapus saat login sudah ada.
-        $user = $request->user() ?? \App\Models\User::first();
+        $user = $request->user();
 
         // Hanya pemilik lowongan yang boleh melihat pelamar (memakai aturan 'update' dari JobListingPolicy).
         \Illuminate\Support\Facades\Gate::forUser($user)->authorize('update', $job);
@@ -88,7 +85,7 @@ class ApplicationController extends Controller
 
     public function workerProfile(\Illuminate\Http\Request $request, JobListing $job, Application $application): \Illuminate\Contracts\View\View
     {
-        $user = $request->user() ?? \App\Models\User::first();
+        $user = $request->user();
         \Illuminate\Support\Facades\Gate::forUser($user)->authorize('update', $job);
 
         abort_unless((int) $application->job_listing_id === (int) $job->id, 404);
@@ -101,8 +98,7 @@ class ApplicationController extends Controller
 
     public function decide(\Illuminate\Http\Request $request, Application $application): \Illuminate\Http\RedirectResponse
     {
-        // Sementara: kalau belum ada login, pakai user pertama. Hapus saat login sudah ada.
-        $user = $request->user() ?? \App\Models\User::first();
+        $user = $request->user();
 
         \Illuminate\Support\Facades\Gate::forUser($user)->authorize('decide', $application);
 

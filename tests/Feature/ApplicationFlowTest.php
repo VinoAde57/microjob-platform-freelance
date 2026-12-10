@@ -99,7 +99,7 @@ class ApplicationFlowTest extends TestCase
         $job = $this->jobOf(User::factory()->create());
 
         $this->post(route('jobs.apply', $job))
-            ->assertSessionHasErrors('auth');
+            ->assertRedirect(route('login'));
 
         $this->assertDatabaseCount('applications', 0);
     }
