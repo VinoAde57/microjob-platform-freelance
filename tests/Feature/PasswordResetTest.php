@@ -151,7 +151,7 @@ class PasswordResetTest extends TestCase
         $this->assertTrue(Hash::check('sandibaru123', $user->fresh()->password));
     }
 
-    public function test_daftar_dengan_email_opsional_disimpan_dalam_huruf_kecil(): void
+    public function test_daftar_dengan_email_disimpan_dalam_huruf_kecil(): void
     {
         $this->post(route('register.store'), [
             'name' => 'Budi',
@@ -161,7 +161,7 @@ class PasswordResetTest extends TestCase
             'password_confirmation' => 'rahasia123',
         ])->assertRedirect('/');
 
-        $this->assertDatabaseHas('users', ['phone' => '081234567890', 'email' => 'budi@example.com']);
+        $this->assertDatabaseHas('users', ['name' => 'Budi', 'email' => 'budi@example.com']);
     }
 
     public function test_email_yang_sudah_dipakai_ditolak_saat_daftar(): void

@@ -27,7 +27,7 @@
         </button>
     </form>
 
-    <p class="mt-6 rounded-lg bg-[#F1F5F9] px-4 py-3 text-sm text-[#64748B]">Akun yang mendaftar tanpa email belum bisa mengatur ulang kata sandi sendiri.</p>
+    <p class="mt-6 rounded-lg bg-[#F1F5F9] px-4 py-3 text-sm text-[#64748B]">Akun yang masuk dengan Google tidak memakai kata sandi, jadi tidak perlu diatur ulang.</p>
 
     <p class="mt-6 text-center text-sm">
         <a href="{{ route('login') }}" class="font-semibold text-[#2A66DB] hover:underline">Kembali ke halaman masuk</a>

@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests;
 
-use App\Support\Phone;
 use Illuminate\Foundation\Http\FormRequest;
 
 class LoginRequest extends FormRequest
@@ -14,13 +13,13 @@ class LoginRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $this->merge(['phone' => Phone::normalize($this->input('phone'))]);
+        $this->merge(['email' => strtolower(trim((string) $this->input('email')))]);
     }
 
     public function rules(): array
     {
         return [
-            'phone' => ['required', 'string'],
+            'email' => ['required', 'email'],
             'password' => ['required', 'string'],
         ];
     }
@@ -28,7 +27,8 @@ class LoginRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'phone.required' => 'Nomor HP wajib diisi.',
+            'email.required' => 'Email wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
             'password.required' => 'Kata sandi wajib diisi.',
         ];
     }

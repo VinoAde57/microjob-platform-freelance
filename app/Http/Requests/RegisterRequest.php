@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests;
 
-use App\Support\Phone;
 use Illuminate\Foundation\Http\FormRequest;
 
 class RegisterRequest extends FormRequest
@@ -14,20 +13,14 @@ class RegisterRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $email = strtolower(trim((string) $this->input('email')));
-
-        $this->merge([
-            'phone' => Phone::normalize($this->input('phone')),
-            'email' => $email === '' ? null : $email,
-        ]);
+        $this->merge(['email' => strtolower(trim((string) $this->input('email')))]);
     }
 
     public function rules(): array
     {
         return [
             'name' => ['required', 'string', 'max:100'],
-            'phone' => ['required', 'regex:/^08[0-9]{8,12}$/', 'unique:users,phone'],
-            'email' => ['nullable', 'email', 'max:255', 'unique:users,email'],
+            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ];
     }
@@ -36,9 +29,7 @@ class RegisterRequest extends FormRequest
     {
         return [
             'name.required' => 'Nama lengkap wajib diisi.',
-            'phone.required' => 'Nomor HP wajib diisi.',
-            'phone.regex' => 'Nomor HP tidak valid. Gunakan format 08xxxxxxxxxx atau +62xxxxxxxxxx.',
-            'phone.unique' => 'Nomor HP ini sudah terdaftar.',
+            'email.required' => 'Email wajib diisi.',
             'email.email' => 'Format email tidak valid.',
             'email.unique' => 'Email ini sudah terdaftar.',
             'email.max' => 'Email terlalu panjang.',

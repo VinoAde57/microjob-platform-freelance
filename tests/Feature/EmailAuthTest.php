@@ -7,14 +7,14 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
-class PhoneAuthTest extends TestCase
+class EmailAuthTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function userWithPhone(string $phone = '081234567890', ?string $password = 'rahasia123'): User
+    private function userWith(string $email = 'budi@example.com', ?string $password = 'rahasia123'): User
     {
         return User::factory()->create([
-            'phone' => $phone,
+            'email' => $email,
             'password' => $password === null ? null : Hash::make($password),
         ]);
     }
@@ -25,29 +25,30 @@ class PhoneAuthTest extends TestCase
         $this->get(route('register'))->assertOk()->assertSee('Buat akun Microjob');
     }
 
-    public function test_pengguna_dapat_daftar_dengan_nomor_hp_dan_langsung_masuk(): void
+    public function test_pengguna_dapat_daftar_dengan_email_tanpa_nomor_hp_dan_langsung_masuk(): void
     {
         $this->post(route('register.store'), [
             'name' => 'Budi Santoso',
-            'phone' => '+62 812-3456-7890',
+            'email' => '  Budi@Example.COM ',
             'password' => 'rahasia123',
             'password_confirmation' => 'rahasia123',
         ])->assertRedirect('/');
 
-        $this->assertDatabaseHas('users', ['name' => 'Budi Santoso', 'phone' => '081234567890']);
+        $this->assertDatabaseHas('users', ['name' => 'Budi Santoso', 'email' => 'budi@example.com']);
+        $this->assertNull(User::first()->phone);
         $this->assertAuthenticated();
     }
 
-    public function test_nomor_hp_yang_sudah_terdaftar_ditolak(): void
+    public function test_email_yang_sudah_terdaftar_ditolak(): void
     {
-        $this->userWithPhone('081234567890');
+        $this->userWith('budi@example.com');
 
         $this->post(route('register.store'), [
             'name' => 'Orang Lain',
-            'phone' => '0812 3456 7890',
+            'email' => 'BUDI@example.com',
             'password' => 'rahasia123',
             'password_confirmation' => 'rahasia123',
-        ])->assertSessionHasErrors('phone');
+        ])->assertSessionHasErrors('email');
 
         $this->assertDatabaseCount('users', 1);
     }
@@ -56,7 +57,7 @@ class PhoneAuthTest extends TestCase
     {
         $this->post(route('register.store'), [
             'name' => 'Budi',
-            'phone' => '081234567890',
+            'email' => 'budi@example.com',
             'password' => 'pendek',
             'password_confirmation' => 'pendek',
         ])->assertSessionHasErrors('password');
@@ -68,7 +69,7 @@ class PhoneAuthTest extends TestCase
     {
         $this->post(route('register.store'), [
             'name' => 'Budi',
-            'phone' => '081234567890',
+            'email' => 'budi@example.com',
             'password' => 'rahasia123',
             'password_confirmation' => 'berbeda123',
         ])->assertSessionHasErrors('password');
@@ -76,22 +77,26 @@ class PhoneAuthTest extends TestCase
         $this->assertDatabaseCount('users', 0);
     }
 
-    public function test_format_nomor_hp_yang_salah_ditolak(): void
+    public function test_email_kosong_atau_formatnya_salah_ditolak_saat_daftar(): void
     {
-        $this->post(route('register.store'), [
-            'name' => 'Budi',
-            'phone' => '12345',
-            'password' => 'rahasia123',
-            'password_confirmation' => 'rahasia123',
-        ])->assertSessionHasErrors('phone');
+        foreach (['', 'bukan-email'] as $email) {
+            $this->post(route('register.store'), [
+                'name' => 'Budi',
+                'email' => $email,
+                'password' => 'rahasia123',
+                'password_confirmation' => 'rahasia123',
+            ])->assertSessionHasErrors('email');
+        }
+
+        $this->assertDatabaseCount('users', 0);
     }
 
-    public function test_pengguna_dapat_masuk_dengan_nomor_hp(): void
+    public function test_pengguna_dapat_masuk_dengan_email(): void
     {
-        $user = $this->userWithPhone('081234567890', 'rahasia123');
+        $user = $this->userWith('budi@example.com', 'rahasia123');
 
         $this->post(route('login.store'), [
-            'phone' => '0812 3456 7890',
+            'email' => ' Budi@Example.com ',
             'password' => 'rahasia123',
         ])->assertRedirect('/');
 
@@ -100,45 +105,45 @@ class PhoneAuthTest extends TestCase
 
     public function test_masuk_gagal_dengan_kata_sandi_salah(): void
     {
-        $this->userWithPhone('081234567890', 'rahasia123');
+        $this->userWith('budi@example.com', 'rahasia123');
 
         $this->post(route('login.store'), [
-            'phone' => '081234567890',
+            'email' => 'budi@example.com',
             'password' => 'salah-total',
-        ])->assertSessionHasErrors('phone');
+        ])->assertSessionHasErrors('email');
 
         $this->assertGuest();
     }
 
-    public function test_akun_tanpa_kata_sandi_tidak_bisa_masuk_dengan_nomor_hp(): void
+    public function test_akun_google_tanpa_kata_sandi_tidak_bisa_masuk_dengan_email(): void
     {
-        $this->userWithPhone('081234567890', null);
+        $this->userWith('budi@example.com', null);
 
         $this->post(route('login.store'), [
-            'phone' => '081234567890',
+            'email' => 'budi@example.com',
             'password' => 'apa-saja-123',
-        ])->assertSessionHasErrors('phone');
+        ])->assertSessionHasErrors('email');
 
         $this->assertGuest();
     }
 
     public function test_masuk_dibatasi_setelah_5_kali_gagal(): void
     {
-        $this->userWithPhone('081234567890', 'rahasia123');
+        $this->userWith('budi@example.com', 'rahasia123');
 
         for ($i = 0; $i < 5; $i++) {
-            $this->post(route('login.store'), ['phone' => '081234567890', 'password' => 'salah']);
+            $this->post(route('login.store'), ['email' => 'budi@example.com', 'password' => 'salah']);
         }
 
-        $this->post(route('login.store'), ['phone' => '081234567890', 'password' => 'rahasia123'])
-            ->assertSessionHasErrors('phone');
+        $this->post(route('login.store'), ['email' => 'budi@example.com', 'password' => 'rahasia123'])
+            ->assertSessionHasErrors('email');
 
         $this->assertGuest();
     }
 
     public function test_pengguna_dapat_keluar(): void
     {
-        $user = $this->userWithPhone();
+        $user = $this->userWith();
 
         $this->actingAs($user)->post(route('logout'))->assertRedirect('/');
 
@@ -147,7 +152,7 @@ class PhoneAuthTest extends TestCase
 
     public function test_pengguna_yang_sudah_masuk_dialihkan_dari_halaman_login(): void
     {
-        $user = $this->userWithPhone();
+        $user = $this->userWith();
 
         $this->actingAs($user)->get(route('login'))->assertRedirect();
     }

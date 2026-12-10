@@ -29,8 +29,8 @@ class PasswordResetController extends Controller
 
         $email = strtolower(trim($data['email']));
 
-        // Hanya akun nomor HP yang punya kata sandi untuk diatur ulang.
-        $user = User::where('email', $email)->whereNotNull('phone')->first();
+        // Hanya akun yang punya kata sandi (bukan akun Google) yang bisa diatur ulang.
+        $user = User::where('email', $email)->whereNotNull('password')->first();
 
         if ($user) {
             Password::sendResetLink(['email' => $email]);

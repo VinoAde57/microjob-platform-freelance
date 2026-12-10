@@ -27,22 +27,22 @@ class AuthController extends Controller
     public function login(LoginRequest $request): RedirectResponse
     {
         $data = $request->validated();
-        $key = 'login|' . $data['phone'] . '|' . $request->ip();
+        $key = 'login|' . $data['email'] . '|' . $request->ip();
 
         if (RateLimiter::tooManyAttempts($key, 5)) {
             $seconds = RateLimiter::availableIn($key);
 
             return back()
-                ->withErrors(['phone' => "Terlalu banyak percobaan. Coba lagi dalam {$seconds} detik."])
-                ->onlyInput('phone');
+                ->withErrors(['email' => "Terlalu banyak percobaan. Coba lagi dalam {$seconds} detik."])
+                ->onlyInput('email');
         }
 
-        if (! Auth::attempt(['phone' => $data['phone'], 'password' => $data['password']], $request->boolean('remember'))) {
+        if (! Auth::attempt(['email' => $data['email'], 'password' => $data['password']], $request->boolean('remember'))) {
             RateLimiter::hit($key);
 
             return back()
-                ->withErrors(['phone' => 'Nomor HP atau kata sandi salah.'])
-                ->onlyInput('phone');
+                ->withErrors(['email' => 'Email atau kata sandi salah.'])
+                ->onlyInput('email');
         }
 
         RateLimiter::clear($key);
@@ -57,8 +57,7 @@ class AuthController extends Controller
 
         $user = new User();
         $user->name = $data['name'];
-        $user->phone = $data['phone'];
-        $user->email = $data['email'] ?? null;
+        $user->email = $data['email'];
         $user->password = Hash::make($data['password']);
         $user->save();
 
