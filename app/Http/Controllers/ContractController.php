@@ -3,14 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\Contract;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class ContractController extends Controller
 {
-    /**
-     * Menampilkan daftar pekerjaan aktif milik user (sebagai pemberi kerja maupun pekerja).
-     */
+    use AuthorizesRequests;
+
     public function index(Request $request)
     {
         $userId = Auth::id();
@@ -30,18 +30,10 @@ class ContractController extends Controller
         return view('contracts.index', compact('contracts', 'status'));
     }
 
-    /**
-     * Menampilkan detail kontrak pekerjaan.
-     */
     public function show(Contract $contract)
     {
-        $userId = Auth::id();
-
-        abort_unless(
-            $contract->client_id === $userId || $contract->worker_id === $userId,
-            403,
-            'Anda tidak memiliki akses ke kontrak ini.'
-        );
+        // Hanya owner dan worker yang terlibat pada kontrak ini yang diizinkan
+        $this->authorize('view', $contract);
 
         $contract->load(['jobListing', 'client', 'worker', 'application']);
 
