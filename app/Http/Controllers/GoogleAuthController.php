@@ -35,11 +35,16 @@ class GoogleAuthController extends Controller
 
             $user = User::where('email', $email)->first();
 
+            if ($user && ! $user->email_verified_at) {
+                // Email di akun ini belum terbukti milik pemiliknya. Google sudah membuktikannya,
+                // jadi email dilepas dari akun lama dan akun Google dibuat baru.
+                $user->email = null;
+                $user->save();
+                $user = null;
+            }
+
             if ($user) {
                 $user->google_id = $google->getId();
-                if (! $user->email_verified_at) {
-                    $user->email_verified_at = now();
-                }
                 $user->save();
             } else {
                 $user = new User();

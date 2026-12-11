@@ -68,6 +68,12 @@
                         </div>
                     @endif
 
+                    @if (session('status'))
+                        <div role="status" class="mb-6 rounded-lg border border-[#BDE5D9] bg-[#E7F6F1] px-4 py-3 text-sm text-[#0E7A5C]">
+                            {{ session('status') }}
+                        </div>
+                    @endif
+
                     {{ $slot }}
                 </div>
             </main>

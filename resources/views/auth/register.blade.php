@@ -23,15 +23,14 @@
         </div>
 
         <div>
-            <label for="phone" class="text-sm font-semibold text-[#142C4E]">Nomor HP</label>
-            <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required
-                   value="{{ old('phone') }}" placeholder="08xxxxxxxxxx"
-                   class="mt-2 {{ $field }} {{ $errors->has('phone') ? 'border-red-500' : 'border-[#E2E8F0]' }}"
-                   @error('phone') aria-invalid="true" aria-describedby="phone-error" @enderror>
-            @error('phone')
-                <p id="phone-error" class="mt-1 text-sm text-red-700">{{ $message }}</p>
+            <label for="email" class="text-sm font-semibold text-[#142C4E]">Email</label>
+            <input id="email" name="email" type="email" autocomplete="email" required value="{{ old('email') }}" placeholder="nama@email.com"
+                   class="mt-2 {{ $field }} {{ $errors->has('email') ? 'border-red-500' : 'border-[#E2E8F0]' }}"
+                   @error('email') aria-invalid="true" aria-describedby="email-error" @enderror>
+            @error('email')
+                <p id="email-error" class="mt-1 text-sm text-red-700">{{ $message }}</p>
             @else
-                <p class="mt-1 text-xs text-[#64748B]">Tulis 08xxxxxxxxxx atau +62xxxxxxxxxx.</p>
+                <p class="mt-1 text-xs text-[#64748B]">Dipakai untuk masuk dan mengatur ulang kata sandi.</p>
             @enderror
         </div>
 

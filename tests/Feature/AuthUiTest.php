@@ -14,7 +14,7 @@ class AuthUiTest extends TestCase
         $this->get(route('login'))
             ->assertOk()
             ->assertSee('Selamat datang di Microjob')
-            ->assertSee('Akses akun Anda menggunakan nomor HP atau Google')
+            ->assertSee('Akses akun Anda menggunakan email atau Google')
             ->assertSee(route('register'), false);
     }
 
