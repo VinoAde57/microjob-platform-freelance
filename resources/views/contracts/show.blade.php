@@ -6,6 +6,77 @@
 
         <x-feedback.alerts />
 
+        @php
+    $ownerId = $contract->owner_id ?? $contract->client_id ?? $contract->jobListing?->user_id;
+    $isOwner = (int) auth()->id() === (int) $ownerId;
+@endphp
+
+{{-- Status Review Owner & Catatan Revisi --}}
+@if(! empty($contract->review_status))
+    <div class="pt-4 border-t border-gray-200">
+        <div class="flex items-center justify-between mb-2">
+            <h2 class="text-sm font-semibold text-gray-900 uppercase tracking-wider">
+                Hasil Pemeriksaan Owner
+            </h2>
+            @if($contract->reviewed_at)
+                <span class="text-xs text-gray-500">
+                    Diperiksa {{ \Carbon\Carbon::parse($contract->reviewed_at)->format('d M Y, H:i') }}
+                </span>
+            @endif
+        </div>
+
+        @if($contract->review_status === 'approved')
+            <div class="p-4 rounded-xl bg-green-50 border border-green-200 text-sm text-green-800 font-medium">
+                Hasil pekerjaan telah disetujui oleh owner.
+            </div>
+        @elseif($contract->review_status === 'revision_requested')
+            <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-sm space-y-1">
+                <p class="font-semibold text-amber-900">Owner meminta revisi hasil pekerjaan:</p>
+                <p class="text-amber-800">{!! nl2br(e($contract->revision_notes)) !!}</p>
+            </div>
+        @endif
+    </div>
+@endif
+
+{{-- Form Review Hasil Pekerjaan (Hanya untuk Owner jika sudah ada hasil diserahkan) --}}
+@if($isOwner && $hasDeliverable && ($contract->status ?? 'active') !== 'completed')
+    <div class="pt-4 border-t border-gray-200">
+        <h2 class="text-sm font-semibold text-gray-900 uppercase tracking-wider mb-3">
+            Review Hasil Pekerjaan
+        </h2>
+
+        <form action="{{ route('contracts.deliverables.review', $contract) }}" method="POST" class="space-y-4">
+            @csrf
+            @method('PATCH')
+
+            <div>
+                <label for="revision_notes" class="block text-sm font-medium text-gray-700 mb-1">
+                    Catatan Revisi (Wajib jika meminta revisi)
+                </label>
+                <textarea id="revision_notes" name="revision_notes" rows="3"
+                          placeholder="Tuliskan bagian mana yang perlu direvisi oleh pekerja..."
+                          class="block w-full text-sm border border-gray-300 rounded-lg px-3 py-2">{{ old('revision_notes', $contract->revision_notes) }}</textarea>
+                @error('revision_notes')
+                    <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <div class="flex flex-wrap items-center justify-end gap-3">
+                <button type="submit" name="decision" value="revise"
+                        class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold rounded-lg shadow-sm transition">
+                    Minta Revisi
+                </button>
+
+                <button type="submit" name="decision" value="approve"
+                        onclick="return confirm('Setujui hasil pekerjaan ini dan selesaikan kontrak?');"
+                        class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-lg shadow-sm transition">
+                    Setujui Hasil
+                </button>
+            </div>
+        </form>
+    </div>
+@endif
+
         <div class="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
             {{-- Header Kontrak --}}
             <div class="p-6 sm:p-8 border-b border-gray-200 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">

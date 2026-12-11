@@ -63,6 +63,9 @@ Route::middleware('guest')->group(function () {
 
     Route::post('/contracts/{contract}/deliverables', [ContractController::class, 'submitDeliverable'])
         ->name('contracts.deliverables.store');
+
+    Route::patch('/contracts/{contract}/review', [ContractController::class, 'reviewDeliverable'])
+        ->name('contracts.deliverables.review');
 });
 
 

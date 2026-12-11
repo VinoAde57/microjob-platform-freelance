@@ -88,4 +88,55 @@ class ContractController extends Controller
             ->route('contracts.show', $contract)
             ->with('success', 'Hasil pekerjaan berhasil diserahkan.');
     }
+
+    /**
+     * Owner memeriksa hasil pekerjaan dan memilih menyetujui atau meminta revisi.
+     */
+    public function reviewDeliverable(Request $request, Contract $contract)
+    {
+        $ownerId = $contract->owner_id ?? $contract->client_id ?? $contract->jobListing?->user_id;
+        abort_unless(
+            (int) Auth::id() === (int) $ownerId,
+            403,
+            'Hanya pemberi kerja (owner) pada kontrak ini yang dapat mereview hasil pekerjaan.'
+        );
+
+        $validated = $request->validate([
+            'decision' => ['required', 'in:approve,revise'],
+            'revision_notes' => ['nullable', 'string', 'max:5000'],
+        ]);
+
+        if ($validated['decision'] === 'revise' && empty(trim($validated['revision_notes'] ?? ''))) {
+            return back()
+                ->withInput()
+                ->withErrors([
+                    'revision_notes' => 'Tuliskan catatan revisi agar pekerja mengetahui bagian yang perlu diperbaiki.',
+                ]);
+        }
+
+        if ($validated['decision'] === 'approve') {
+            $contract->update([
+                'review_status' => 'approved',
+                'revision_notes' => null,
+                'reviewed_at' => now(),
+                'status' => 'completed',
+                'completed_at' => $contract->completed_at ?? now(),
+            ]);
+
+            return redirect()
+                ->route('contracts.show', $contract)
+                ->with('success', 'Hasil pekerjaan disetujui dan kontrak ditandai selesai.');
+        }
+
+        $contract->update([
+            'review_status' => 'revision_requested',
+            'revision_notes' => $validated['revision_notes'],
+            'reviewed_at' => now(),
+            'status' => 'active',
+        ]);
+
+        return redirect()
+            ->route('contracts.show', $contract)
+            ->with('success', 'Permintaan revisi telah dikirimkan kepada pekerja.');
+    }
 }
