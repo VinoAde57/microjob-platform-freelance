@@ -6,6 +6,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\JobListingController;
 use App\Http\Controllers\ApplicationController;
 use App\Http\Controllers\WorkerSkillController;
+use App\Http\Controllers\ContractController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -55,6 +56,10 @@ Route::middleware('guest')->group(function () {
 
     Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])
         ->name('auth.google.callback');
+
+    Route::get('/active-jobs', [ContractController::class, 'index'])->name('contracts.index');
+    
+    Route::get('/contracts/{contract}', [ContractController::class, 'show'])->name('contracts.show');
 });
 
 
@@ -137,16 +142,37 @@ Route::middleware('auth')->group(function () {
     Route::patch('/worker/skills/{skill}', [WorkerSkillController::class, 'update'])
         ->name('worker.skills.update');
 
-    Route::delete('/worker/skills/{skill}', [WorkerSkillController::class, 'destroy'])
+        Route::delete('/worker/skills/{skill}', [WorkerSkillController::class, 'destroy'])
         ->name('worker.skills.destroy');
-        Route::middleware('auth')->group(function () {
-    Route::get('/applications/{application}/contract/create', [\App\Http\Controllers\ContractController::class, 'create'])->name('contracts.create');
-    Route::post('/applications/{application}/contract', [\App\Http\Controllers\ContractController::class, 'store'])->name('contracts.store');
-    Route::get('/contracts/{contract}', [\App\Http\Controllers\ContractController::class, 'show'])->name('contracts.show');
-});
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | KONTRAK DAN PEKERJAAN AKTIF
+    |--------------------------------------------------------------------------
+    */
+
+    Route::get('/contracts', [\App\Http\Controllers\ContractController::class, 'index'])
+        ->name('contracts.index');
+
+    Route::get('/applications/{application}/contract/create', [\App\Http\Controllers\ContractController::class, 'create'])
+        ->name('contracts.create');
+
+    Route::post('/applications/{application}/contract', [\App\Http\Controllers\ContractController::class, 'store'])
+        ->name('contracts.store');
+
+    Route::get('/contracts/{contract}', [\App\Http\Controllers\ContractController::class, 'show'])
+        ->name('contracts.show');
+
+    Route::patch('/contracts/{contract}/complete', [\App\Http\Controllers\ContractController::class, 'complete'])
+        ->name('contracts.complete');
+}); // <- penutup grup 'auth'
+
+
 // Daftar dan detail pekerjaan dapat dilihat tanpa login.
-// Harus di bawah grup 'auth' supaya /jobs/create tidak tertangkap oleh /jobs/{job}.
+// Harus di BAWAH grup 'auth' supaya /jobs/create tidak tertangkap oleh /jobs/{job}.
 Route::resource('jobs', JobListingController::class)
     ->only(['index', 'show']);
 
-});
+
+

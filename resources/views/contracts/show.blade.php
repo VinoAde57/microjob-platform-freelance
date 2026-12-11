@@ -1,20 +1,78 @@
-<x-app-layout :title="$contract->title . ' — Kontrak — Microjob'">
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div class="lg:col-span-2 rounded-xl border border-[#E2E8F0] bg-white p-6">
-            <span class="inline-flex rounded-full border border-[#3478F6]/20 bg-[#3478F6]/10 px-3 py-1 text-xs font-medium text-[#3478F6]">Kontrak Berjalan</span>
-            <h1 class="mt-4 text-2xl sm:text-3xl font-bold text-[#142C4E]">{{ $contract->title }}</h1>
-            <h2 class="mt-6 mb-2 text-base font-semibold text-[#142C4E]">Lingkup Pekerjaan</h2>
-            <div class="text-sm sm:text-base text-[#172B4D] leading-relaxed whitespace-pre-line">{{ $contract->scope }}</div>
+<x-app-layout>
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="mb-6">
+            <x-buttons.back-link :href="route('contracts.index')" label="Kembali ke Daftar Pekerjaan Aktif" />
         </div>
 
-        <aside class="rounded-xl border border-[#E2E8F0] bg-white p-6 h-fit">
-            <h2 class="text-base font-semibold text-[#142C4E] mb-4">Ringkasan</h2>
-            <dl class="space-y-4 text-sm">
-                <div class="flex justify-between gap-2"><dt class="text-[#64748B]">Nilai</dt><dd class="font-semibold">Rp {{ number_format($contract->amount, 0, ',', '.') }}</dd></div>
-                <div class="flex justify-between gap-2"><dt class="text-[#64748B]">Tenggat</dt><dd class="font-medium">{{ $contract->deadline->format('d M Y') }}</dd></div>
-                <div class="flex justify-between gap-2"><dt class="text-[#64748B]">Pemilik</dt><dd class="font-medium">{{ $contract->owner->name }}</dd></div>
-                <div class="flex justify-between gap-2"><dt class="text-[#64748B]">Worker</dt><dd class="font-medium">{{ $contract->worker->name }}</dd></div>
-            </dl>
-        </aside>
+        <x-feedback.alerts />
+
+        <div class="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
+            {{-- Header Kontrak --}}
+            <div class="p-6 sm:p-8 border-b border-gray-200 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+                <div>
+                    <p class="text-xs font-medium text-gray-500 mb-1">
+                        KONTRAK #{{ str_pad($contract->id, 5, '0', STR_PAD_LEFT) }} &bull; {{ $contract->created_at->format('d M Y') }}
+                    </p>
+                    <h1 class="text-2xl font-bold text-gray-900">
+                        {{ $contract->jobListing->title ?? 'Detail Kontrak Pekerjaan' }}
+                    </h1>
+                </div>
+
+                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold
+                    {{ $contract->status === 'active' ? 'bg-amber-100 text-amber-800' : ($contract->status === 'completed' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-700') }}">
+                    {{ strtoupper($contract->status) }}
+                </span>
+            </div>
+
+            {{-- Pihak Terkait --}}
+            <div class="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-gray-200 border-b border-gray-200 bg-gray-50/50">
+                <div class="p-6">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-gray-400">Pemberi Kerja (Klien)</span>
+                    <p class="text-base font-semibold text-gray-900 mt-1">{{ $contract->client->name ?? '-' }}</p>
+                    <p class="text-sm text-gray-600">{{ $contract->client->phone ?? $contract->client->email ?? '-' }}</p>
+                </div>
+
+                <div class="p-6">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-gray-400">Pelaksana (Pekerja)</span>
+                    <p class="text-base font-semibold text-gray-900 mt-1">{{ $contract->worker->name ?? '-' }}</p>
+                    <p class="text-sm text-gray-600">{{ $contract->worker->phone ?? $contract->worker->email ?? '-' }}</p>
+                </div>
+            </div>
+
+            {{-- Informasi Utama Kontrak --}}
+            <div class="p-6 sm:p-8 space-y-6">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="p-4 rounded-xl bg-gray-50 border border-gray-100">
+                        <span class="text-xs text-gray-500 block">Nilai Kontrak</span>
+                        <span class="text-lg font-bold text-gray-900 mt-0.5 block">
+                            Rp {{ number_format($contract->agreed_rate ?? $contract->jobListing->budget ?? 0, 0, ',', '.') }}
+                        </span>
+                    </div>
+
+                    <div class="p-4 rounded-xl bg-gray-50 border border-gray-100">
+                        <span class="text-xs text-gray-500 block">Tanggal Mulai</span>
+                        <span class="text-base font-semibold text-gray-900 mt-0.5 block">
+                            {{ $contract->started_at ? \Carbon\Carbon::parse($contract->started_at)->format('d M Y') : $contract->created_at->format('d M Y') }}
+                        </span>
+                    </div>
+
+                    <div class="p-4 rounded-xl bg-gray-50 border border-gray-100">
+                        <span class="text-xs text-gray-500 block">Tenggat Waktu</span>
+                        <span class="text-base font-semibold text-gray-900 mt-0.5 block">
+                            {{ $contract->deadline ? \Carbon\Carbon::parse($contract->deadline)->format('d M Y') : 'Fleksibel' }}
+                        </span>
+                    </div>
+                </div>
+
+                <div>
+                    <h2 class="text-sm font-semibold text-gray-900 uppercase tracking-wider mb-2">
+                        Ketentuan & Ruang Lingkup Pekerjaan
+                    </h2>
+                    <div class="text-sm text-gray-700 leading-relaxed bg-gray-50 p-4 rounded-xl border border-gray-100">
+                        {!! nl2br(e($contract->terms ?? $contract->jobListing->description ?? 'Tidak ada rincian tambahan.')) !!}
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </x-app-layout>
