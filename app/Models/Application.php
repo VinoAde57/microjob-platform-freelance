@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Application extends Model
 {
@@ -31,9 +32,10 @@ class Application extends Model
     {
         return $this->belongsTo(JobListing::class);
     }
-    use Illuminate\Database\Eloquent\Relations\HasOne;
-        public function contract(): HasOne
+
+    public function contract(): HasOne
     {
         return $this->hasOne(Contract::class);
     }
+
 }

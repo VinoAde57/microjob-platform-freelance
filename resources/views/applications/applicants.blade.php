@@ -82,3 +82,19 @@
         </div>
     @endif
 </x-app-layout>
+@if ($application->status === \App\Models\Application::STATUS_ACCEPTED)
+    @php $contract = \App\Models\Contract::where('job_listing_id', $job->id)->first(); @endphp
+    <div class="mt-4">
+        @if (! $contract)
+            <a href="{{ route('contracts.create', $application) }}"
+               class="w-full inline-flex items-center justify-center rounded-lg bg-[#3478F6] px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-600 min-h-[44px]">
+                Buat Kontrak
+            </a>
+        @elseif ($contract->application_id === $application->id)
+            <a href="{{ route('contracts.show', $contract) }}"
+               class="w-full inline-flex items-center justify-center rounded-lg border border-[#E2E8F0] bg-white px-4 py-2.5 text-sm font-medium text-[#142C4E] hover:bg-[#F1F5F9] min-h-[44px]">
+                Lihat Kontrak
+            </a>
+        @endif
+    </div>
+@endif

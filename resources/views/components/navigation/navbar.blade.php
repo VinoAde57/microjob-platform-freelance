@@ -16,12 +16,12 @@
         </nav>
 
         <div class="hidden items-center gap-3 md:flex">
-            <a href="#" class="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-[#E2E8F0] bg-white px-5 py-2.5 text-sm font-semibold text-[#142C4E] hover:bg-[#F1F5F9] focus:outline-none focus:ring-2 focus:ring-[#3478F6]">Masuk</a>
-            <a href="#" class="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[#3478F6] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#2A66DB] focus:outline-none focus:ring-2 focus:ring-[#3478F6] focus:ring-offset-2">Daftar</a>
+            <a href="{{ route('login') }}" class="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-[#E2E8F0] bg-white px-5 py-2.5 text-sm font-semibold text-[#142C4E] hover:bg-[#F1F5F9] focus:outline-none focus:ring-2 focus:ring-[#3478F6]">Masuk</a>
+            <a href="{{ route('register') }}" class="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[#3478F6] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#2A66DB] focus:outline-none focus:ring-2 focus:ring-[#3478F6] focus:ring-offset-2">Daftar</a>
         </div>
 
         <div class="flex items-center gap-2 md:hidden">
-            <a href="#" class="inline-flex min-h-[40px] items-center justify-center rounded-lg bg-[#3478F6] px-4 py-2 text-sm font-semibold text-white hover:bg-[#2A66DB] focus:outline-none focus:ring-2 focus:ring-[#3478F6] focus:ring-offset-2">Daftar</a>
+            <a href="{{ route('register') }}" class="inline-flex min-h-[40px] items-center justify-center rounded-lg bg-[#3478F6] px-4 py-2 text-sm font-semibold text-white hover:bg-[#2A66DB] focus:outline-none focus:ring-2 focus:ring-[#3478F6] focus:ring-offset-2">Daftar</a>
             <details>
                 <summary aria-label="Buka menu" class="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#142C4E] focus:outline-none focus:ring-2 focus:ring-[#3478F6] [&::-webkit-details-marker]:hidden">
                     <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>
@@ -32,7 +32,7 @@
                     <a href="{{ route('worker.skills.index') }}" class="border-b border-[#F1F5F9] py-3 text-base font-medium text-[#142C4E]">Keahlian Saya</a>
                     <a href="{{ route('workers.skills.index') }}" class="border-b border-[#F1F5F9] py-3 text-base font-medium text-[#142C4E]">Keahlian Worker</a>
                     <a href="{{ route('home') }}#cara-kerja" class="border-b border-[#F1F5F9] py-3 text-base font-medium text-[#142C4E]">Cara Kerja</a>
-                    <a href="#" class="py-3 text-base font-medium text-[#142C4E]">Masuk</a>
+                    <a href="{{ route('login') }}" class="py-3 text-base font-medium text-[#142C4E]">Masuk</a>
                 </div>
             </details>
         </div>
