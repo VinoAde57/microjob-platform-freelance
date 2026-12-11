@@ -172,13 +172,11 @@ Route::middleware('auth')->group(function () {
 
     Route::patch('/contracts/{contract}/complete', [\App\Http\Controllers\ContractController::class, 'complete'])
         ->name('contracts.complete');
-}); // <- penutup grup 'auth'
 
+        // Daftar dan detail pekerjaan dapat dilihat tanpa login.
+    Route::resource('jobs', JobListingController::class)
+        ->only(['index', 'show']);
 
-// Daftar dan detail pekerjaan dapat dilihat tanpa login.
-// Harus di BAWAH grup 'auth' supaya /jobs/create tidak tertangkap oleh /jobs/{job}.
-Route::resource('jobs', JobListingController::class)
-    ->only(['index', 'show']);
-
-
-
+    Route::put('/contracts/{contract}/deliverables/resubmit', [ContractController::class, 'resubmitDeliverable'])
+        ->name('contracts.deliverables.resubmit');
+}); 
