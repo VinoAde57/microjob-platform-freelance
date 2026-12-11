@@ -60,6 +60,9 @@ Route::middleware('guest')->group(function () {
     Route::get('/active-jobs', [ContractController::class, 'index'])->name('contracts.index');
     
     Route::get('/contracts/{contract}', [ContractController::class, 'show'])->name('contracts.show');
+
+    Route::post('/contracts/{contract}/deliverables', [ContractController::class, 'submitDeliverable'])
+        ->name('contracts.deliverables.store');
 });
 
 

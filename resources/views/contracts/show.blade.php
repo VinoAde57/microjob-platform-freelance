@@ -76,3 +76,122 @@
         </div>
     </div>
 </x-app-layout>
+@php
+    $currentUserId = auth()->id();
+    $workerId = $contract->worker_id ?? $contract->application?->user_id;
+    $isWorker = (int) $currentUserId === (int) $workerId;
+    $hasDeliverable = ! empty($contract->deliverable_file_path)
+        || ! empty($contract->deliverable_url)
+        || ! empty($contract->deliverable_notes);
+@endphp
+
+{{-- Hasil Pekerjaan yang Sudah Diserahkan --}}
+<div class="pt-4 border-t border-gray-200">
+    <div class="flex items-center justify-between mb-3">
+        <h2 class="text-sm font-semibold text-gray-900 uppercase tracking-wider">
+            Hasil Pekerjaan Diserahkan
+        </h2>
+        @if($contract->submitted_at)
+            <span class="text-xs text-gray-500">
+                Dikirim {{ \Carbon\Carbon::parse($contract->submitted_at)->format('d M Y, H:i') }}
+            </span>
+        @endif
+    </div>
+
+    @if(! $hasDeliverable)
+        <p class="text-sm text-gray-500 bg-gray-50 p-4 rounded-xl border border-gray-100">
+            Belum ada hasil pekerjaan yang diserahkan.
+        </p>
+    @else
+        <div class="space-y-3 bg-emerald-50/40 p-4 rounded-xl border border-emerald-100 text-sm">
+            @if(! empty($contract->deliverable_file_path))
+                <div>
+                    <span class="text-xs font-medium text-gray-500 block">File Hasil Pekerjaan</span>
+                    <a href="{{ asset('storage/' . $contract->deliverable_file_path) }}" target="_blank" rel="noopener"
+                       class="font-semibold text-indigo-600 hover:underline">
+                        {{ $contract->deliverable_file_name ?? basename($contract->deliverable_file_path) }}
+                    </a>
+                </div>
+            @endif
+
+            @if(! empty($contract->deliverable_url))
+                <div>
+                    <span class="text-xs font-medium text-gray-500 block">Tautan Hasil Pekerjaan</span>
+                    <a href="{{ $contract->deliverable_url }}" target="_blank" rel="noopener"
+                       class="font-semibold text-indigo-600 hover:underline break-all">
+                        {{ $contract->deliverable_url }}
+                    </a>
+                </div>
+            @endif
+
+            @if(! empty($contract->deliverable_notes))
+                <div>
+                    <span class="text-xs font-medium text-gray-500 block">Catatan Pekerja</span>
+                    <p class="text-gray-800 mt-0.5">{!! nl2br(e($contract->deliverable_notes)) !!}</p>
+                </div>
+            @endif
+        </div>
+    @endif
+</div>
+
+{{-- Form Kirim Hasil Pekerjaan (Hanya untuk Worker) --}}
+@if($isWorker && ($contract->status ?? 'active') !== 'completed')
+    <div class="pt-4 border-t border-gray-200">
+        <h2 class="text-sm font-semibold text-gray-900 uppercase tracking-wider mb-3">
+            {{ $hasDeliverable ? 'Perbarui / Kirim Ulang Hasil Pekerjaan' : 'Kirim Hasil Pekerjaan' }}
+        </h2>
+
+        @error('deliverable')
+            <div class="mb-3 p-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700">
+                {{ $message }}
+            </div>
+        @enderror
+
+        <form action="{{ route('contracts.deliverables.store', $contract) }}" method="POST" enctype="multipart/form-data" class="space-y-4">
+            @csrf
+
+            <div>
+                <label for="deliverable_file" class="block text-sm font-medium text-gray-700 mb-1">
+                    Unggah File (Opsional, maks. 20 MB)
+                </label>
+                <input type="file" id="deliverable_file" name="deliverable_file"
+                       class="block w-full text-sm text-gray-700 border border-gray-300 rounded-lg p-2 bg-white">
+                @error('deliverable_file')
+                    <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <div>
+                <label for="deliverable_url" class="block text-sm font-medium text-gray-700 mb-1">
+                    Tautan / Link Hasil (Opsional)
+                </label>
+                <input type="url" id="deliverable_url" name="deliverable_url"
+                       value="{{ old('deliverable_url', $contract->deliverable_url) }}"
+                       placeholder="https://..."
+                       class="block w-full text-sm border border-gray-300 rounded-lg px-3 py-2">
+                @error('deliverable_url')
+                    <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <div>
+                <label for="deliverable_notes" class="block text-sm font-medium text-gray-700 mb-1">
+                    Catatan Penyerahan (Opsional)
+                </label>
+                <textarea id="deliverable_notes" name="deliverable_notes" rows="3"
+                          placeholder="Tuliskan ringkasan hasil pekerjaan atau petunjuk untuk pemberi kerja..."
+                          class="block w-full text-sm border border-gray-300 rounded-lg px-3 py-2">{{ old('deliverable_notes', $contract->deliverable_notes) }}</textarea>
+                @error('deliverable_notes')
+                    <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <div class="flex justify-end">
+                <button type="submit"
+                        class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-lg shadow-sm transition">
+                    Kirim Hasil Pekerjaan
+                </button>
+            </div>
+        </form>
+    </div>
+@endif
