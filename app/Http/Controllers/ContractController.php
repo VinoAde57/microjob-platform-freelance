@@ -17,10 +17,10 @@ class ContractController extends Controller
         $userId = Auth::id();
         $status = $request->query('status', 'active');
 
-        $contracts = Contract::with(['jobListing', 'client', 'worker'])
+        $contracts = Contract::with(['jobListing', 'owner', 'worker'])
             ->where(function ($query) use ($userId) {
-                $query->where('client_id', $userId)
-                      ->orWhere('worker_id', $userId);
+                $query->where('owner_id', $userId)
+            ->orWhere('worker_id', $userId);
             })
             ->when($status !== 'all', function ($query) use ($status) {
                 $query->where('status', $status);
@@ -33,12 +33,13 @@ class ContractController extends Controller
 
     public function show(Contract $contract)
     {
-        // Hanya owner dan worker yang terlibat pada kontrak ini yang diizinkan
-        $this->authorize('view', $contract);
+    // Memeriksa hak akses pengguna terhadap kontrak
+    $this->authorize('view', $contract);
 
-        $contract->load(['jobListing', 'client', 'worker', 'application']);
+    // Mengambil data pekerjaan, owner, worker, dan lamaran
+    $contract->load(['jobListing', 'owner', 'worker', 'application']);
 
-        return view('contracts.show', compact('contract'));
+    return view('contracts.show', compact('contract'));
     }
     /**
      * Worker menyerahkan hasil pekerjaan (file, tautan, atau catatan).

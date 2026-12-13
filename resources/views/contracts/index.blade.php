@@ -13,8 +13,8 @@
                    class="px-3 py-1.5 rounded-md font-medium {{ $status === 'active' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-600 hover:text-gray-900' }}">
                     Aktif
                 </a>
-                <a href="{{ route('contracts.index', ['status' => 'completed']) }}"
-                   class="px-3 py-1.5 rounded-md font-medium {{ $status === 'completed' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-600 hover:text-gray-900' }}">
+                <a href="{{ route('contracts.index', ['status' => 'approved']) }}"
+                    class="px-3 py-1.5 rounded-md font-medium {{ $status === 'approved' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-600 hover:text-gray-900' }}">
                     Selesai
                 </a>
                 <a href="{{ route('contracts.index', ['status' => 'all']) }}"
@@ -35,19 +35,23 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 @foreach($contracts as $contract)
                     @php
-                        $isClient = $contract->client_id === auth()->id();
-                        $partner = $isClient ? $contract->worker : $contract->client;
+                        $isOwner = (int) $contract->owner_id === (int) auth()->id();
+                        $partner = $isOwner ? $contract->worker : $contract->owner;
                     @endphp
 
                     <div class="bg-white border border-gray-200 rounded-xl p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between">
                         <div>
                             <div class="flex items-center justify-between gap-2 mb-3">
-                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium {{ $isClient ? 'bg-indigo-50 text-indigo-700' : 'bg-emerald-50 text-emerald-700' }}">
-                                    {{ $isClient ? 'Pemberi Kerja' : 'Pekerja' }}
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium {{ $isOwner ? 'bg-indigo-50 text-indigo-700' : 'bg-emerald-50 text-emerald-700' }}">
+                                    {{ $isOwner ? 'Pemberi Kerja' : 'Pekerja' }}
                                 </span>
 
                                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold
-                                    {{ $contract->status === 'active' ? 'bg-amber-100 text-amber-800' : ($contract->status === 'completed' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-700') }}">
+                                    {{ $contract->status === 'active'
+                                        ? 'bg-amber-100 text-amber-800'
+                                        : ($contract->status === 'approved'
+                                            ? 'bg-green-100 text-green-800'
+                                            : 'bg-gray-100 text-gray-700') }}">
                                     {{ strtoupper($contract->status) }}
                                 </span>
                             </div>
@@ -57,7 +61,7 @@
                             </h2>
 
                             <p class="text-sm text-gray-600 mt-1">
-                                {{ $isClient ? 'Pekerja:' : 'Klien:' }}
+                                {{ $isOwner ? 'Pekerja:' : 'Pemberi Kerja:' }}
                                 <span class="font-medium text-gray-800">{{ $partner->name ?? '-' }}</span>
                             </p>
 
@@ -65,7 +69,7 @@
                                 <div>
                                     <span class="text-gray-500 block text-xs">Nilai Kontrak</span>
                                     <span class="font-semibold text-gray-900">
-                                        Rp {{ number_format($contract->agreed_rate ?? $contract->jobListing->budget ?? 0, 0, ',', '.') }}
+                                        Rp {{ number_format($contract->amount ?? 0, 0, ',', '.') }}
                                     </span>
                                 </div>
                                 <div>
@@ -82,7 +86,7 @@
                                 Dibuat {{ $contract->created_at->format('d M Y') }}
                             </span>
                             <a href="{{ route('contracts.show', $contract) }}"
-                               class="inline-flex items-center gap-1 text-sm font-semibold text-indigo-600 hover:text-indigo-800">
+                                class="inline-flex items-center gap-1 text-sm font-semibold text-indigo-600 hover:text-indigo-800">
                                 Detail Kontrak &rarr;
                             </a>
                         </div>

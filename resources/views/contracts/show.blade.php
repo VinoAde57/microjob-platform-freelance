@@ -2,7 +2,7 @@
     {{-- [CARI: VARIABEL & HAK AKSES] Menentukan siapa owner, siapa worker, dan status hasil/revisi --}}
     @php
         $currentUserId = auth()->id();
-        $ownerId = $contract->owner_id ?? $contract->client_id ?? $contract->jobListing?->user_id;
+        $ownerId = $contract->owner_id ?? $contract->jobListing?->user_id;
         $workerId = $contract->worker_id ?? $contract->application?->user_id;
 
         $isOwner = (int) $currentUserId === (int) $ownerId;
@@ -37,7 +37,7 @@
                 </div>
 
                 <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold
-                    {{ $contract->status === 'active' ? 'bg-amber-100 text-amber-800' : ($contract->status === 'completed' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-700') }}">
+                    {{ $contract->status === 'active' ? 'bg-amber-100 text-amber-800' : ($contract->status === 'approved' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-700') }}">
                     {{ strtoupper($contract->status) }}
                 </span>
             </div>
@@ -46,8 +46,8 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-gray-200 border-b border-gray-200 bg-gray-50/50">
                 <div class="p-6">
                     <span class="text-xs font-semibold uppercase tracking-wider text-gray-400">Pemberi Kerja (Klien)</span>
-                    <p class="text-base font-semibold text-gray-900 mt-1">{{ $contract->client->name ?? '-' }}</p>
-                    <p class="text-sm text-gray-600">{{ $contract->client->phone ?? $contract->client->email ?? '-' }}</p>
+                    <p class="text-base font-semibold text-gray-900 mt-1">{{ $contract->owner->name ?? '-' }}</p>
+                    <p class="text-sm text-gray-600">{{ $contract->owner->phone ?? $contract->owner->email ?? '-' }}</p>
                 </div>
 
                 <div class="p-6">
@@ -64,7 +64,7 @@
                     <div class="p-4 rounded-xl bg-gray-50 border border-gray-100">
                         <span class="text-xs text-gray-500 block">Nilai Kontrak</span>
                         <span class="text-lg font-bold text-gray-900 mt-0.5 block">
-                            Rp {{ number_format($contract->agreed_rate ?? $contract->jobListing->budget ?? 0, 0, ',', '.') }}
+                            Rp {{ number_format($contract->amount ?? 0, 0, ',', '.') }}
                         </span>
                     </div>
 
@@ -174,7 +174,7 @@
                 @endif
 
                 {{-- [CARI: FORM WORKER] Form kirim hasil atau kirim ulang hasil revisi oleh worker --}}
-                @if($isWorker && ($contract->status ?? 'active') !== 'completed' && $contract->review_status !== 'approved')
+                @if($isWorker && ($contract->status ?? 'active') !== 'approved' && $contract->review_status !== 'approved')
                     <div class="pt-4 border-t border-gray-200">
                         <div class="flex items-center justify-between mb-3">
                             <h2 class="text-sm font-semibold text-gray-900 uppercase tracking-wider">
@@ -255,7 +255,7 @@
                 @endif
 
                 {{-- [CARI: FORM REVIEW OWNER] Form setujui hasil atau minta revisi oleh owner --}}
-                @if($isOwner && $hasDeliverable && ($contract->status ?? 'active') !== 'completed')
+                @if($isOwner && $hasDeliverable && ($contract->status ?? 'active') !== 'approved')
                     <div class="pt-4 border-t border-gray-200">
                         <h2 class="text-sm font-semibold text-gray-900 uppercase tracking-wider mb-3">
                             Review Hasil Pekerjaan
