@@ -68,6 +68,7 @@ class ApplicationFlowTest extends TestCase
         $this->assertDatabaseCount('applications', 1);
     }
 
+    
     public function test_lowongan_yang_ditutup_tidak_menerima_lamaran(): void
     {
         $owner = User::factory()->create();
@@ -85,7 +86,9 @@ class ApplicationFlowTest extends TestCase
     {
         $owner = User::factory()->create();
         $worker = User::factory()->create();
-        $job = $this->jobOf($owner, ['deadline' => now()->subDay()->toDateString()]);
+        $job = $this->jobOf($owner, [
+            'deadline' => now()->subDay()->toDateString()
+        ]);
 
         $this->actingAs($worker)
             ->post(route('jobs.apply', $job))
@@ -99,7 +102,7 @@ class ApplicationFlowTest extends TestCase
         $job = $this->jobOf(User::factory()->create());
 
         $this->post(route('jobs.apply', $job))
-            ->assertSessionHasErrors('auth');
+            ->assertRedirect(route('login'));
 
         $this->assertDatabaseCount('applications', 0);
     }
@@ -111,11 +114,14 @@ class ApplicationFlowTest extends TestCase
         $job = $this->jobOf($owner);
 
         $this->actingAs($worker)
-            ->post(route('jobs.apply', $job), ['message' => str_repeat('a', 1001)])
+            ->post(route('jobs.apply', $job), [
+                'message' => str_repeat('a', 1001)
+            ])
             ->assertSessionHasErrors('message');
 
         $this->assertDatabaseCount('applications', 0);
     }
+
 
     public function test_lamaran_yang_sudah_ditarik_tidak_bisa_dikirim_ulang(): void
     {
