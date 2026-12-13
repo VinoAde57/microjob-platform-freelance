@@ -273,13 +273,38 @@ class ApplicationFlowTest extends TestCase
     {
         $owner = User::factory()->create();
         $worker = User::factory()->create();
-        $application = $this->applicationOf($this->jobOf($owner), $worker);
+        $otherWorker = User::factory()->create();
+
+        $job = $this->jobOf($owner);
+
+        $application = $this->applicationOf($job, $worker);
+        $otherApplication = $this->applicationOf($job, $otherWorker);
 
         $this->actingAs($owner)
-            ->patch(route('applications.decide', $application), ['status' => 'accepted'])
+            ->patch(route('applications.decide', $application), [
+                'status' => 'accepted',
+            ])
             ->assertSessionHas('success');
 
-        $this->assertSame(Application::STATUS_ACCEPTED, $application->fresh()->status);
+        $this->assertSame(
+            Application::STATUS_ACCEPTED,
+            $application->fresh()->status
+        );
+
+        $this->assertDatabaseHas('contracts', [
+            'application_id' => $application->id,
+            'job_listing_id' => $job->id,
+            'owner_id' => $owner->id,
+            'worker_id' => $worker->id,
+            'status' => 'active',
+        ]);
+
+        $this->assertDatabaseCount('contracts', 1);
+
+        $this->assertSame(
+            Application::STATUS_REJECTED,
+            $otherApplication->fresh()->status
+        );
     }
 
     public function test_owner_dapat_menolak_lamaran(): void
