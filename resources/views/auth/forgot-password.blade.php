@@ -4,7 +4,7 @@
 
 <x-auth-layout title="Lupa kata sandi — Microjob" switch-text="Sudah ingat kata sandi?" switch-label="Masuk" :switch-url="route('login')">
     <h1 class="text-3xl font-bold text-[#142C4E]">Lupa kata sandi?</h1>
-    <p class="mt-2 text-sm text-[#64748B]">Masukkan email yang Anda daftarkan. Kami akan mengirim tautan untuk mengatur ulang kata sandi.</p>
+    <p class="mt-2 text-sm text-[#64748B]">Masukkan email akun Anda. Kami akan mengirim kode 6 digit untuk mengatur ulang kata sandi.</p>
 
     <form method="POST" action="{{ route('password.email') }}" novalidate
           onsubmit="var b=this.querySelector('button[type=submit]');b.disabled=true;b.textContent='Memproses...'"
@@ -23,13 +23,9 @@
 
         <button type="submit"
                 class="inline-flex min-h-[48px] w-full items-center justify-center rounded-[10px] bg-[#3478F6] px-5 py-2.5 text-base font-semibold text-white transition-colors hover:bg-[#2A66DB] focus:outline-none focus:ring-2 focus:ring-[#3478F6] focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60">
-            Kirim tautan
+            Kirim kode
         </button>
     </form>
 
-    <p class="mt-6 rounded-lg bg-[#F1F5F9] px-4 py-3 text-sm text-[#64748B]">Akun yang masuk dengan Google tidak memakai kata sandi, jadi tidak perlu diatur ulang.</p>
-
-    <p class="mt-6 text-center text-sm">
-        <a href="{{ route('login') }}" class="font-semibold text-[#2A66DB] hover:underline">Kembali ke halaman masuk</a>
-    </p>
+    <p class="mt-6 rounded-lg bg-[#F1F5F9] px-4 py-3 text-sm text-[#64748B]">Akun yang masuk dengan Google juga bisa membuat kata sandi lewat sini.</p>
 </x-auth-layout>

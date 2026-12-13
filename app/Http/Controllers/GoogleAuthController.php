@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 use Laravel\Socialite\Facades\Socialite;
 
 class GoogleAuthController extends Controller
@@ -20,11 +21,13 @@ class GoogleAuthController extends Controller
         try {
             $google = Socialite::driver('google')->user();
         } catch (\Throwable $e) {
+            report($e);
+
             return $this->fail('Masuk dengan Google gagal atau dibatalkan. Silakan coba lagi.');
         }
 
         $verified = (bool) (($google->getRaw()['email_verified'] ?? false));
-        $email = $google->getEmail();
+        $email = $google->getEmail() ? strtolower($google->getEmail()) : null;
 
         $user = User::where('google_id', $google->getId())->first();
 
@@ -35,16 +38,17 @@ class GoogleAuthController extends Controller
 
             $user = User::where('email', $email)->first();
 
-            if ($user && ! $user->email_verified_at) {
-                // Email di akun ini belum terbukti milik pemiliknya. Google sudah membuktikannya,
-                // jadi email dilepas dari akun lama dan akun Google dibuat baru.
-                $user->email = null;
-                $user->save();
-                $user = null;
-            }
-
             if ($user) {
                 $user->google_id = $google->getId();
+
+                if (! $user->email_verified_at) {
+                    // Email di akun ini belum pernah dibuktikan. Google baru saja membuktikan kepemilikannya,
+                    // jadi sandi lama dihapus supaya orang yang mendaftar dengan email orang lain tidak bisa masuk.
+                    $user->email_verified_at = now();
+                    $user->password = null;
+                    $user->remember_token = Str::random(60);
+                }
+
                 $user->save();
             } else {
                 $user = new User();
