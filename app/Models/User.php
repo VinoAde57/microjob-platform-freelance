@@ -76,4 +76,14 @@ class User extends Authenticatable
     {
         return $this->hasMany(Contract::class, 'worker_id');
     }
+
+    public function ownedContracts(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(Contract::class, 'owner_id');
+    }
+
+    public function workerContracts(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(Contract::class, 'worker_id');
+    }
 }

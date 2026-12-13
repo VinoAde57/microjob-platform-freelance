@@ -7,93 +7,75 @@ use App\Models\Contract;
 use App\Models\JobListing;
 use App\Models\User;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
 
 class ContractSeeder extends Seeder
 {
     public function run(): void
     {
+        // Membuat atau mengambil owner.
         $owner = User::firstOrCreate(
-            ['email' => 'owner.contoh@example.com'],
+            ['email' => 'contract-owner@example.test'],
             [
-                'name' => 'Owner Contoh',
-                'password' => Hash::make('password'),
+                'name' => 'Contract Test Owner',
+                'password' => 'password',
             ]
         );
 
+        // Membuat atau mengambil worker.
         $worker = User::firstOrCreate(
-            ['email' => 'worker.contoh@example.com'],
+            ['email' => 'contract-worker@example.test'],
             [
-                'name' => 'Worker Contoh',
-                'password' => Hash::make('password'),
+                'name' => 'Contract Test Worker',
+                'password' => 'password',
             ]
         );
 
-        // 1. Kontrak Aktif (Sedang Dikerjakan)
-        $jobActive = JobListing::create([
-            'user_id' => $owner->id,
-            'title' => 'Desain Banner Promosi UMKM',
-            'description' => 'Membuat 3 variasi banner promosi ukuran Instagram Feed dan Story.',
-            'category' => 'Desain Grafis',
-            'budget' => 350000,
-            'deadline' => now()->addDays(7)->toDateString(),
-            'status' => 'closed',
-        ]);
+        // Membuat atau mengambil lowongan milik owner.
+        $job = JobListing::firstOrCreate(
+            [
+                'user_id' => $owner->id,
+                'title' => 'Website Development Test Contract',
+            ],
+            [
+                'description' => 'Pekerjaan pengembangan website untuk pengujian kontrak.',
+                'category' => 'Web Development',
+                'budget' => 1500000,
+                'deadline' => now()->addDays(14)->toDateString(),
+                'status' => 'open',
+            ]
+        );
 
-        $appActive = Application::create([
-            'job_listing_id' => $jobActive->id,
-            'user_id' => $worker->id,
-            'message' => 'Saya siap mengerjakan desain banner dalam 3 hari.',
-            'status' => Application::STATUS_ACCEPTED,
-        ]);
+        // Membuat atau mengambil lamaran worker.
+        $application = Application::firstOrCreate(
+            [
+                'job_listing_id' => $job->id,
+                'user_id' => $worker->id,
+            ],
+            [
+                'message' => 'Saya bersedia mengerjakan pekerjaan ini.',
+                'status' => Application::STATUS_ACCEPTED,
+            ]
+        );
 
-        Contract::create([
-            'job_listing_id' => $jobActive->id,
-            'application_id' => $appActive->id,
-            'owner_id' => $owner->id,
-            'worker_id' => $worker->id,
-            'agreed_budget' => 350000,
-            'deadline' => $jobActive->deadline,
-            'status' => Contract::STATUS_ACTIVE,
-            'started_at' => now()->subDay(),
-        ]);
+        // Memastikan lamaran pengujian berstatus accepted.
+        if ($application->status !== Application::STATUS_ACCEPTED) {
+            $application->update([
+                'status' => Application::STATUS_ACCEPTED,
+            ]);
+        }
 
-        // 2. Kontrak Selesai & Sudah Dibayar (Paid)
-        $jobPaid = JobListing::create([
-            'user_id' => $owner->id,
-            'title' => 'Redesign Landing Page Produk Kopi',
-            'description' => 'Pembuatan desain UI/UX landing page responsif menggunakan Figma.',
-            'category' => 'UI/UX Design',
-            'budget' => 1200000,
-            'deadline' => now()->subDays(2)->toDateString(),
-            'status' => 'closed',
-        ]);
-
-        $appPaid = Application::create([
-            'job_listing_id' => $jobPaid->id,
-            'user_id' => $worker->id,
-            'message' => 'Berpengalaman merancang landing page F&B.',
-            'status' => Application::STATUS_ACCEPTED,
-        ]);
-
-        Contract::create([
-            'job_listing_id' => $jobPaid->id,
-            'application_id' => $appPaid->id,
-            'owner_id' => $owner->id,
-            'worker_id' => $worker->id,
-            'agreed_budget' => 1200000,
-            'deadline' => $jobPaid->deadline,
-            'status' => Contract::STATUS_PAID,
-            'submission_notes' => 'File Figma dan aset ekspor telah dikirimkan.',
-            'submission_url' => 'https://www.figma.com/file/contoh-landing-page-kopi',
-            'started_at' => now()->subDays(10),
-            'submitted_at' => now()->subDays(4),
-            'approved_at' => now()->subDays(3),
-            'paid_at' => now()->subDays(2),
-        ]);
-
-        // 3. Tambahan 2 data uji acak via Factory
-        Contract::factory()->submitted()->create();
-        Contract::factory()->create();
+        // Membuat satu kontrak untuk lamaran tersebut.
+        Contract::firstOrCreate(
+            ['application_id' => $application->id],
+            [
+                'job_listing_id' => $job->id,
+                'owner_id' => $owner->id,
+                'worker_id' => $worker->id,
+                'amount' => $job->budget,
+                'deadline' => $job->deadline,
+                'status' => Contract::STATUS_ACTIVE,
+                'revision_count' => 0,
+            ]
+        );
     }
 }

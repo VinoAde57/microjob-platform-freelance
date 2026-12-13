@@ -4,76 +4,74 @@ namespace Database\Factories;
 
 use App\Models\Application;
 use App\Models\Contract;
-use App\Models\JobListing;
-use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
-/**
- * @extends Factory<Contract>
- */
 class ContractFactory extends Factory
 {
     protected $model = Contract::class;
 
     public function definition(): array
     {
-        $owner = User::factory()->create();
-        $worker = User::factory()->create();
-
-        $job = JobListing::create([
-            'user_id' => $owner->id,
-            'title' => fake()->sentence(4),
-            'description' => fake()->paragraph(),
-            'category' => fake()->randomElement(['Desain Grafis', 'Pemrograman Web', 'Penulisan', 'Video & Animasi']),
-            'budget' => fake()->numberBetween(150000, 2500000),
-            'deadline' => now()->addDays(14)->toDateString(),
-            'status' => 'closed',
-        ]);
-
-        $application = Application::create([
-            'job_listing_id' => $job->id,
-            'user_id' => $worker->id,
-            'message' => fake()->sentence(),
-            'status' => Application::STATUS_ACCEPTED,
-        ]);
-
         return [
-            'job_listing_id' => $job->id,
-            'application_id' => $application->id,
-            'owner_id' => $owner->id,
-            'worker_id' => $worker->id,
-            'agreed_budget' => $job->budget,
-            'deadline' => $job->deadline,
+            'application_id' => Application::factory()->accepted(),
+            'job_listing_id' => 1,
+            'owner_id' => 1,
+            'worker_id' => 1,
+            'amount' => fake()->randomFloat(2, 100000, 5000000),
+            'deadline' => now()->addDays(7)->toDateString(),
             'status' => Contract::STATUS_ACTIVE,
-            'submission_notes' => null,
+            'revision_count' => 0,
+            'submission_note' => null,
             'submission_url' => null,
-            'revision_notes' => null,
-            'started_at' => now()->subDays(2),
+            'revision_note' => null,
             'submitted_at' => null,
             'approved_at' => null,
             'paid_at' => null,
         ];
     }
 
+    public function configure(): static
+    {
+        return $this->afterMaking(function (Contract $contract) {
+            $application = Application::with('jobListing.user')
+                ->findOrFail($contract->application_id);
+
+            $contract->job_listing_id = $application->job_listing_id;
+            $contract->worker_id = $application->user_id;
+            $contract->owner_id = $application->jobListing->user_id;
+        });
+    }
+
     public function submitted(): static
     {
         return $this->state(fn () => [
             'status' => Contract::STATUS_SUBMITTED,
-            'submission_notes' => 'Hasil pekerjaan sudah selesai sesuai brief.',
-            'submission_url' => 'https://drive.google.com/file/d/contoh-hasil-kerja',
-            'submitted_at' => now()->subHour(),
+            'submission_url' => 'https://example.com/hasil-pekerjaan',
+            'submission_note' => 'Hasil awal pekerjaan sudah diserahkan.',
+            'submitted_at' => now(),
         ]);
     }
 
-    public function paid(): static
+    public function revisionRequested(): static
     {
         return $this->state(fn () => [
-            'status' => Contract::STATUS_PAID,
-            'submission_notes' => 'Final deliverable terlampir.',
-            'submission_url' => 'https://drive.google.com/file/d/final-deliverable',
-            'submitted_at' => now()->subDays(2),
-            'approved_at' => now()->subDay(),
-            'paid_at' => now(),
+            'status' => Contract::STATUS_REVISION_REQUESTED,
+            'submission_url' => 'https://example.com/hasil-pekerjaan',
+            'submission_note' => 'Hasil awal pekerjaan sudah diserahkan.',
+            'revision_note' => 'Mohon perbaiki bagian yang belum sesuai.',
+            'revision_count' => 1,
+            'submitted_at' => now()->subHours(2),
+        ]);
+    }
+
+    public function approved(): static
+    {
+        return $this->state(fn () => [
+            'status' => Contract::STATUS_APPROVED,
+            'submission_url' => 'https://example.com/hasil-final',
+            'submission_note' => 'Hasil pekerjaan sudah disetujui owner.',
+            'submitted_at' => now()->subDay(),
+            'approved_at' => now(),
         ]);
     }
 }
