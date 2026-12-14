@@ -8,18 +8,12 @@ use App\Models\User;
 class ContractPolicy
 {
     /**
-     * Hanya owner (client) dan worker yang terlibat pada kontrak ini yang boleh melihatnya.
+     * Hanya owner dan worker yang terlibat
+     * dalam kontrak yang boleh melihatnya.
      */
     public function view(User $user, Contract $contract): bool
     {
-        $ownerId = $contract->owner_id ?? $contract->client_id ?? $contract->jobListing?->user_id;
-        $workerId = $contract->worker_id ?? $contract->application?->user_id;
-
-        if (! $ownerId || ! $workerId) {
-            return false;
-        }
-
-        return (int) $user->id === (int) $ownerId
-            || (int) $user->id === (int) $workerId;
+        return (int) $user->id === (int) $contract->owner_id
+            || (int) $user->id === (int) $contract->worker_id;
     }
 }

@@ -57,15 +57,6 @@ Route::middleware('guest')->group(function () {
     Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])
         ->name('auth.google.callback');
 
-    Route::get('/active-jobs', [ContractController::class, 'index'])->name('contracts.index');
-    
-    Route::get('/contracts/{contract}', [ContractController::class, 'show'])->name('contracts.show');
-
-    Route::post('/contracts/{contract}/deliverables', [ContractController::class, 'submitDeliverable'])
-        ->name('contracts.deliverables.store');
-
-    Route::patch('/contracts/{contract}/review', [ContractController::class, 'reviewDeliverable'])
-        ->name('contracts.deliverables.review');
 });
 
 
@@ -161,17 +152,20 @@ Route::middleware('auth')->group(function () {
     Route::get('/contracts', [\App\Http\Controllers\ContractController::class, 'index'])
         ->name('contracts.index');
 
-    Route::get('/applications/{application}/contract/create', [\App\Http\Controllers\ContractController::class, 'create'])
-        ->name('contracts.create');
-
-    Route::post('/applications/{application}/contract', [\App\Http\Controllers\ContractController::class, 'store'])
-        ->name('contracts.store');
-
     Route::get('/contracts/{contract}', [\App\Http\Controllers\ContractController::class, 'show'])
         ->name('contracts.show');
 
     Route::patch('/contracts/{contract}/complete', [\App\Http\Controllers\ContractController::class, 'complete'])
         ->name('contracts.complete');
+
+    Route::get('/active-jobs', [ContractController::class, 'index'])
+        ->name('active-jobs');
+
+    Route::post('/contracts/{contract}/deliverables', [ContractController::class, 'submitDeliverable'])
+        ->name('contracts.deliverables.store');
+
+    Route::patch('/contracts/{contract}/review', [ContractController::class, 'reviewDeliverable'])
+        ->name('contracts.deliverables.review');
 
         // Daftar dan detail pekerjaan dapat dilihat tanpa login.
     Route::resource('jobs', JobListingController::class)

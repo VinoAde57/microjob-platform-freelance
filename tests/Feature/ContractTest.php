@@ -13,80 +13,97 @@ class ContractTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function job(User $owner): JobListing
+    /**
+     * Membuat kontrak melalui proses owner menerima lamaran.
+     */
+    private function createContract(User $owner, User $worker): Contract
     {
-        return JobListing::create([
-            'user_id' => $owner->id, 'title' => 'Desain Poster', 'description' => 'Poster A3',
-            'category' => 'Desain', 'budget' => 150000,
-            'deadline' => now()->addDays(7)->toDateString(), 'status' => 'open',
+        $job = JobListing::create([
+            'user_id' => $owner->id,
+            'title' => 'Desain Poster Acara',
+            'description' => 'Membutuhkan desain poster acara.',
+            'category' => 'Desain',
+            'budget' => 150000,
+            'deadline' => now()->addDays(7)->toDateString(),
+            'status' => 'open',
         ]);
+
+        $application = Application::create([
+            'job_listing_id' => $job->id,
+            'user_id' => $worker->id,
+            'message' => 'Saya siap mengerjakan desain poster.',
+            'status' => Application::STATUS_PENDING,
+        ]);
+
+        $this->actingAs($owner)
+            ->patch(route('applications.decide', $application), [
+                'status' => 'accepted',
+            ])
+            ->assertSessionHas('success');
+
+        return Contract::where('application_id', $application->id)
+            ->firstOrFail();
     }
 
-    private function app(JobListing $job, string $status): Application
-    {
-        return Application::create(['job_listing_id' => $job->id, 'user_id' => User::factory()->create()->id, 'status' => $status]);
-    }
-
-    private function payload(): array
-    {
-        return ['title' => 'Kontrak Poster', 'scope' => 'Buat 1 poster', 'amount' => 150000,
-            'deadline' => now()->addDays(5)->toDateString()];
-    }
-
-    public function test_kontrak_dibuat_dan_lamaran_lain_ditolak(): void
-    {
-        $owner = User::factory()->create();
-        $job = $this->job($owner);
-        $accepted = $this->app($job, 'accepted');
-        $pending = $this->app($job, 'pending');
-        $withdrawn = $this->app($job, 'withdrawn');
-        $otherPending = $this->app($this->job($owner), 'pending');
-
-        $this->actingAs($owner)->post(route('contracts.store', $accepted), $this->payload())
-            ->assertRedirect(route('contracts.show', Contract::first()));
-
-        $this->assertSame('accepted', $accepted->fresh()->status);
-        $this->assertSame('rejected', $pending->fresh()->status);
-        $this->assertSame('withdrawn', $withdrawn->fresh()->status);
-        $this->assertSame('pending', $otherPending->fresh()->status);
-        $this->assertSame('closed', $job->fresh()->status);
-    }
-
-    public function test_hanya_pemilik_dan_hanya_lamaran_accepted(): void
+    /**
+     * Owner yang terlibat boleh membuka kontraknya.
+     */
+    public function test_owner_dapat_membuka_kontrak_miliknya(): void
     {
         $owner = User::factory()->create();
-        $job = $this->job($owner);
-        $accepted = $this->app($job, 'accepted');
-        $pending = $this->app($job, 'pending');
+        $worker = User::factory()->create();
 
-        $this->actingAs(User::factory()->create())->post(route('contracts.store', $accepted), $this->payload())->assertForbidden();
-        $this->actingAs($owner)->post(route('contracts.store', $pending), $this->payload())->assertForbidden();
-        $this->assertDatabaseCount('contracts', 0);
+        $contract = $this->createContract($owner, $worker);
+
+        $this->actingAs($owner)
+            ->get(route('contracts.show', $contract))
+            ->assertOk();
     }
 
-    public function test_tidak_bisa_dua_kontrak_dan_validasi(): void
+    /**
+     * Worker yang terlibat boleh membuka kontraknya.
+     */
+    public function test_worker_dapat_membuka_kontrak_yang_melibatkannya(): void
     {
         $owner = User::factory()->create();
-        $job = $this->job($owner);
-        $a = $this->app($job, 'accepted');
-        $b = $this->app($job, 'accepted');
+        $worker = User::factory()->create();
 
-        $this->actingAs($owner)->post(route('contracts.store', $a), ['title' => ''])->assertSessionHasErrors(['title', 'scope', 'amount', 'deadline']);
-        $this->actingAs($owner)->post(route('contracts.store', $a), $this->payload());
-        $this->actingAs($owner)->post(route('contracts.store', $b), $this->payload())->assertForbidden();
-        $this->assertDatabaseCount('contracts', 1);
+        $contract = $this->createContract($owner, $worker);
+
+        $this->actingAs($worker)
+            ->get(route('contracts.show', $contract))
+            ->assertOk();
     }
 
-    public function test_akses_halaman_kontrak(): void
+    /**
+     * Pengguna lain tidak boleh membuka kontrak.
+     */
+    public function test_pengguna_lain_tidak_dapat_membuka_kontrak(): void
     {
         $owner = User::factory()->create();
-        $job = $this->job($owner);
-        $a = $this->app($job, 'accepted');
-        $this->actingAs($owner)->get(route('jobs.applicants', $job))->assertSee(route('contracts.create', $a));
-        $this->actingAs($owner)->post(route('contracts.store', $a), $this->payload());
-        $c = Contract::first();
+        $worker = User::factory()->create();
+        $otherUser = User::factory()->create();
 
-        $this->actingAs($a->user)->get(route('contracts.show', $c))->assertOk()->assertSee('Kontrak Poster');
-        $this->actingAs(User::factory()->create())->get(route('contracts.show', $c))->assertForbidden();
+        $contract = $this->createContract($owner, $worker);
+
+        $this->actingAs($otherUser)
+            ->get(route('contracts.show', $contract))
+            ->assertForbidden();
+    }
+
+    /**
+     * Pengunjung tanpa login diarahkan ke halaman login.
+     */
+    public function test_pengunjung_tanpa_login_diarahkan_ke_login(): void
+    {
+        $owner = User::factory()->create();
+        $worker = User::factory()->create();
+
+        $contract = $this->createContract($owner, $worker);
+
+        auth()->logout();
+
+        $this->get(route('contracts.show', $contract))
+            ->assertRedirect(route('login'));
     }
 }
