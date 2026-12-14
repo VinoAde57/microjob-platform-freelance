@@ -24,7 +24,7 @@ class GoogleAuthController extends Controller
         }
 
         $verified = (bool) ($google->getRaw()['email_verified'] ?? false);
-        $email = $google->getEmail();
+        $email = strtolower(trim((string) $google->getEmail()));
 
         $user = User::where('google_id', $google->getId())->first();
 
@@ -33,17 +33,28 @@ class GoogleAuthController extends Controller
                 return $this->fail('Email akun Google belum terverifikasi, jadi tidak bisa dipakai untuk masuk.');
             }
 
-            $user = User::where('email', $email)->first();
+            $existingUser = User::where('email', $email)->first();
 
-            if ($user) {
+            if ($existingUser && !$existingUser->email_verified_at) {
+                // Lepaskan email dari akun lama yang belum terverifikasi.
+                $existingUser->email = null;
+                $existingUser->save();
+
+                // Buat akun baru untuk pemilik email Google terverifikasi.
+                $user = new User();
+                $user->name = $google->getName() ?: 'Pengguna Google';
+                $user->email = $email;
                 $user->google_id = $google->getId();
-
-                if (!$user->email_verified_at) {
-                    $user->email_verified_at = now();
-                }
-
+                $user->email_verified_at = now();
                 $user->save();
+            } elseif ($existingUser) {
+                // Akun lama yang sudah terverifikasi tetap dipertahankan.
+                $existingUser->google_id = $google->getId();
+                $existingUser->save();
+
+                $user = $existingUser;
             } else {
+                // Buat akun baru jika email belum digunakan.
                 $user = new User();
                 $user->name = $google->getName() ?: 'Pengguna Google';
                 $user->email = $email;

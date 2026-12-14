@@ -1,32 +1,33 @@
+
 <?php
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\GoogleAuthController;
+use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\JobListingController;
 use App\Http\Controllers\ApplicationController;
 use App\Http\Controllers\WorkerSkillController;
 use App\Http\Controllers\ContractController;
 use Illuminate\Support\Facades\Route;
+Route::pattern('job', '[0-9]+');
 
 /*
 |--------------------------------------------------------------------------
-| HALAMAN PUBLIK (GUEST DAN USER LOGIN)
+| HALAMAN PUBLIK
 |--------------------------------------------------------------------------
 */
 
-// Dashboard utama
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
+Route::resource('jobs', JobListingController::class)
+    ->only(['index', 'show']);
 
-
-// Direktori keahlian worker dapat dilihat publik
 Route::get('/workers/skills', [WorkerSkillController::class, 'directory'])
     ->name('workers.skills.index');
 
 Route::get('/workers/{worker}', [WorkerSkillController::class, 'show'])
     ->name('workers.show');
-
 
 /*
 |--------------------------------------------------------------------------
@@ -35,30 +36,37 @@ Route::get('/workers/{worker}', [WorkerSkillController::class, 'show'])
 */
 
 Route::middleware('guest')->group(function () {
-
-    // Login
     Route::get('/login', [AuthController::class, 'showLogin'])
         ->name('login');
 
     Route::post('/login', [AuthController::class, 'login'])
         ->name('login.store');
 
-    // Register
     Route::get('/register', [AuthController::class, 'showRegister'])
         ->name('register');
 
     Route::post('/register', [AuthController::class, 'register'])
         ->name('register.store');
 
-    // Login Google
     Route::get('/auth/google', [GoogleAuthController::class, 'redirect'])
         ->name('auth.google');
 
     Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])
         ->name('auth.google.callback');
 
-});
+    Route::get('/forgot-password', [PasswordResetController::class, 'showForgot'])
+        ->name('password.request');
 
+    Route::post('/forgot-password', [PasswordResetController::class, 'sendLink'])
+        ->middleware('throttle:5,1')
+        ->name('password.email');
+
+    Route::get('/reset-password/{token}', [PasswordResetController::class, 'showReset'])
+        ->name('password.reset');
+
+    Route::post('/reset-password', [PasswordResetController::class, 'reset'])
+        ->name('password.update');
+});
 
 /*
 |--------------------------------------------------------------------------
@@ -67,18 +75,10 @@ Route::middleware('guest')->group(function () {
 */
 
 Route::middleware('auth')->group(function () {
-
-    // Logout
     Route::post('/logout', [AuthController::class, 'logout'])
         ->name('logout');
 
-
-    /*
-    |--------------------------------------------------------------------------
-    | MANAJEMEN LOWONGAN
-    |--------------------------------------------------------------------------
-    */
-
+    // Manajemen lowongan
     Route::resource('jobs', JobListingController::class)
         ->only(['create', 'store', 'edit', 'update']);
 
@@ -88,13 +88,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/jobs/{job}/archive', [JobListingController::class, 'archive'])
         ->name('jobs.archive');
 
-
-    /*
-    |--------------------------------------------------------------------------
-    | LAMARAN PEKERJAAN
-    |--------------------------------------------------------------------------
-    */
-
+    // Lamaran pekerjaan
     Route::post('/jobs/{job}/apply', [ApplicationController::class, 'store'])
         ->name('jobs.apply');
 
@@ -103,13 +97,6 @@ Route::middleware('auth')->group(function () {
 
     Route::patch('/applications/{application}/withdraw', [ApplicationController::class, 'withdraw'])
         ->name('applications.withdraw');
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | DAFTAR PELAMAR DAN KEPUTUSAN OWNER
-    |--------------------------------------------------------------------------
-    */
 
     Route::get('/jobs/{job}/applicants', [ApplicationController::class, 'applicants'])
         ->name('jobs.applicants');
@@ -120,13 +107,7 @@ Route::middleware('auth')->group(function () {
     Route::patch('/applications/{application}/decision', [ApplicationController::class, 'decide'])
         ->name('applications.decide');
 
-
-    /*
-    |--------------------------------------------------------------------------
-    | KEAHLIAN WORKER
-    |--------------------------------------------------------------------------
-    */
-
+    // Keahlian worker
     Route::get('/worker/skills', [WorkerSkillController::class, 'index'])
         ->name('worker.skills.index');
 
@@ -139,38 +120,29 @@ Route::middleware('auth')->group(function () {
     Route::patch('/worker/skills/{skill}', [WorkerSkillController::class, 'update'])
         ->name('worker.skills.update');
 
-        Route::delete('/worker/skills/{skill}', [WorkerSkillController::class, 'destroy'])
+    Route::delete('/worker/skills/{skill}', [WorkerSkillController::class, 'destroy'])
         ->name('worker.skills.destroy');
 
-
-    /*
-    |--------------------------------------------------------------------------
-    | KONTRAK DAN PEKERJAAN AKTIF
-    |--------------------------------------------------------------------------
-    */
-
-    Route::get('/contracts', [\App\Http\Controllers\ContractController::class, 'index'])
+    // Kontrak dan pekerjaan aktif
+    Route::get('/contracts', [ContractController::class, 'index'])
         ->name('contracts.index');
 
-    Route::get('/contracts/{contract}', [\App\Http\Controllers\ContractController::class, 'show'])
+    Route::get('/contracts/{contract}', [ContractController::class, 'show'])
         ->name('contracts.show');
 
-    Route::patch('/contracts/{contract}/complete', [\App\Http\Controllers\ContractController::class, 'complete'])
+    Route::patch('/contracts/{contract}/complete', [ContractController::class, 'complete'])
         ->name('contracts.complete');
 
     Route::get('/active-jobs', [ContractController::class, 'index'])
         ->name('active-jobs');
 
+    // Pengiriman dan review hasil pekerjaan
     Route::post('/contracts/{contract}/deliverables', [ContractController::class, 'submitDeliverable'])
         ->name('contracts.deliverables.store');
 
     Route::patch('/contracts/{contract}/review', [ContractController::class, 'reviewDeliverable'])
         ->name('contracts.deliverables.review');
 
-        // Daftar dan detail pekerjaan dapat dilihat tanpa login.
-    Route::resource('jobs', JobListingController::class)
-        ->only(['index', 'show']);
-
     Route::put('/contracts/{contract}/deliverables/resubmit', [ContractController::class, 'resubmitDeliverable'])
         ->name('contracts.deliverables.resubmit');
-}); 
+});

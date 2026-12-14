@@ -1,115 +1,84 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Daftar - Microjob</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <style>
-        body { font-family: 'Inter', sans-serif; }
-    </style>
-</head>
-<body class="min-h-screen bg-[#F5F7FA] flex items-center justify-center px-4 py-10">
+@php
+    $field = 'block min-h-[48px] w-full rounded-[10px] border bg-white px-4 py-2 text-base text-[#172B4D] placeholder:text-[#94A3B8] focus:border-[#3478F6] focus:outline-none focus:ring-2 focus:ring-[#3478F6]';
+    $hasGoogle = \Illuminate\Support\Facades\Route::has('auth.google');
+@endphp
 
-    <div class="w-full max-w-md">
+<x-auth-layout title="Daftar - Microjob" switch-text="Sudah punya akun?" switch-label="Masuk" :switch-url="route('login')">
+    <h1 class="text-3xl font-bold text-[#142C4E]">Buat akun Microjob</h1>
+    <p class="mt-2 text-sm text-[#64748B]">Satu akun bisa dipakai sebagai Owner maupun Worker.</p>
 
-        <a href="{{ url('/') }}" class="flex justify-center items-center gap-2 mb-8">
-            <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-[#142C4E] text-white font-bold text-xl">M</span>
-            <span class="text-2xl font-extrabold text-[#142C4E]">Microjob</span>
-        </a>
+    @if ($errors->any())
+        <div class="mt-5 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+            @foreach ($errors->all() as $error)
+                <p>{{ $error }}</p>
+            @endforeach
+        </div>
+    @endif
 
-        <div class="bg-white rounded-2xl shadow-xl shadow-slate-200/60 border border-slate-100 p-7 sm:p-9">
+    <form method="POST" action="{{ route('register.store') }}" class="mt-8 space-y-6">
+        @csrf
 
-            <div class="text-center mb-8">
-                <h1 class="text-2xl font-extrabold text-[#142C4E]">Buat Akun Baru</h1>
-                <p class="text-sm text-slate-500 mt-2">Bergabung dan mulai perjalanan Anda bersama Microjob.</p>
-            </div>
-
-            @if ($errors->any())
-                <div class="mb-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-                    @foreach ($errors->all() as $error)
-                        <p>{{ $error }}</p>
-                    @endforeach
-                </div>
-            @endif
-
-            <form action="{{ route('register.store') }}" method="POST" class="space-y-5">
-                @csrf
-
-                <div>
-                    <label for="name" class="block text-sm font-semibold text-slate-700 mb-2">Nama Lengkap</label>
-                    <input
-                        type="text"
-                        id="name"
-                        name="name"
-                        value="{{ old('name') }}"
-                        placeholder="Masukkan nama lengkap"
-                        autocomplete="name"
-                        required
-                        class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm outline-none transition focus:border-[#3478F6] focus:bg-white focus:ring-4 focus:ring-blue-100"
-                    >
-                </div>
-
-                <div>
-                    <label for="phone" class="block text-sm font-semibold text-slate-700 mb-2">Nomor HP</label>
-                    <input
-                        type="text"
-                        id="phone"
-                        name="phone"
-                        value="{{ old('phone') }}"
-                        placeholder="08xxxxxxxxxx"
-                        autocomplete="tel"
-                        required
-                        class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm outline-none transition focus:border-[#3478F6] focus:bg-white focus:ring-4 focus:ring-blue-100"
-                    >
-                </div>
-
-                <div>
-                    <label for="password" class="block text-sm font-semibold text-slate-700 mb-2">Kata Sandi</label>
-                    <input
-                        type="password"
-                        id="password"
-                        name="password"
-                        placeholder="Buat kata sandi"
-                        autocomplete="new-password"
-                        required
-                        class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm outline-none transition focus:border-[#3478F6] focus:bg-white focus:ring-4 focus:ring-blue-100"
-                    >
-                </div>
-
-                <div>
-                    <label for="password_confirmation" class="block text-sm font-semibold text-slate-700 mb-2">Konfirmasi Kata Sandi</label>
-                    <input
-                        type="password"
-                        id="password_confirmation"
-                        name="password_confirmation"
-                        placeholder="Ulangi kata sandi"
-                        autocomplete="new-password"
-                        required
-                        class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm outline-none transition focus:border-[#3478F6] focus:bg-white focus:ring-4 focus:ring-blue-100"
-                    >
-                </div>
-
-                <button type="submit" class="w-full rounded-xl bg-[#3478F6] py-3.5 text-sm font-bold text-white shadow-lg shadow-blue-200 transition hover:bg-[#245FCE] hover:-translate-y-0.5">
-                    Buat Akun Sekarang
-                </button>
-            </form>
-
-            <div class="mt-7 text-center text-sm text-slate-500">
-                Sudah punya akun?
-                <a href="{{ route('login') }}" class="font-bold text-[#3478F6] hover:underline">Masuk</a>
-            </div>
+        <div>
+            <label for="name" class="text-sm font-semibold text-[#142C4E]">Nama lengkap</label>
+            <input id="name" name="name" type="text" autocomplete="name"
+                   required value="{{ old('name') }}"
+                   class="mt-2 {{ $field }} border-[#E2E8F0]">
         </div>
 
-        <p class="mt-6 text-center text-sm">
-            <a href="{{ url('/') }}" class="text-slate-500 hover:text-[#3478F6]">← Kembali ke Beranda</a>
-        </p>
+        <div>
+            <label for="email" class="text-sm font-semibold text-[#142C4E]">Email</label>
+            <input id="email" name="email" type="email" autocomplete="email"
+                   required value="{{ old('email') }}"
+                   placeholder="nama@email.com"
+                   class="mt-2 {{ $field }} border-[#E2E8F0]">
+            <p class="mt-1 text-xs text-[#64748B]">
+                Digunakan untuk masuk dan mengatur ulang kata sandi.
+            </p>
+        </div>
 
-        <p class="mt-8 text-center text-xs text-slate-400">
-            © {{ date('Y') }} Microjob. Semua hak dilindungi.
-        </p>
-    </div>
+        <div>
+            <label for="phone" class="text-sm font-semibold text-[#142C4E]">Nomor HP</label>
+            <input id="phone" name="phone" type="tel" autocomplete="tel"
+                   required value="{{ old('phone') }}"
+                   placeholder="08xxxxxxxxxx"
+                   class="mt-2 {{ $field }} border-[#E2E8F0]">
+        </div>
 
-</body>
-</html>
+        <x-forms.password-input
+            id="password"
+            name="password"
+            label="Kata sandi"
+            autocomplete="new-password"
+            hint="Minimal 8 karakter."
+        />
+
+        <x-forms.password-input
+            id="password_confirmation"
+            name="password_confirmation"
+            label="Ulangi kata sandi"
+            autocomplete="new-password"
+        />
+
+        <button type="submit"
+                class="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[10px] bg-[#3478F6] px-5 py-2.5 text-base font-semibold text-white hover:bg-[#2A66DB]">
+            Daftar
+        </button>
+    </form>
+
+    @if ($hasGoogle)
+        <div class="my-6 flex items-center gap-3 text-sm text-[#64748B]">
+            <span class="h-px flex-1 bg-[#E2E8F0]"></span>
+            atau pilih metode lain
+            <span class="h-px flex-1 bg-[#E2E8F0]"></span>
+        </div>
+
+        <x-auth.google-button label="Daftar dengan Google" />
+    @endif
+
+    <p class="mt-6 text-center text-sm text-[#64748B]">
+        Sudah punya akun?
+        <a href="{{ route('login') }}" class="font-semibold text-[#2A66DB] hover:underline">
+            Masuk
+        </a>
+    </p>
+</x-auth-layout>
