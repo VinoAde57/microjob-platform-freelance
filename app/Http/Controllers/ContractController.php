@@ -71,6 +71,8 @@ class ContractController extends Controller
             'deliverable_url' => $validated['deliverable_url'] ?? $contract->deliverable_url,
             'deliverable_notes' => $validated['deliverable_notes'] ?? $contract->deliverable_notes,
             'submitted_at' => now(),
+            'status' => Contract::STATUS_SUBMITTED,
+            'review_status' => 'pending_review',
         ];
 
         if ($request->hasFile('deliverable_file')) {
@@ -184,8 +186,9 @@ class ContractController extends Controller
         $data = [
             'deliverable_url' => $validated['deliverable_url'] ?? $contract->deliverable_url,
             'deliverable_notes' => $validated['deliverable_notes'] ?? $contract->deliverable_notes,
-            'review_status' => 'pending_review',
             'submitted_at' => now(),
+            'status' => Contract::STATUS_SUBMITTED,
+            'review_status' => 'pending_review',
         ];
 
         if ($request->hasFile('deliverable_file')) {
