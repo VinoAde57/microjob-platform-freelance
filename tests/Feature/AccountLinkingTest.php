@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\User as SocialiteUser;
 use Tests\TestCase;
@@ -12,30 +13,51 @@ class AccountLinkingTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_email_belum_terverifikasi_dilepas_dari_akun_lama_saat_google_membuktikan_kepemilikan(): void
+    private function fakeGoogle(string $id, string $email): void
     {
-        $old = User::factory()->create([
-            'email' => 'korban@gmail.com',
-            'email_verified_at' => null,
-            'phone' => '081234567890',
-            'google_id' => null,
-        ]);
-
         $google = \Mockery::mock(SocialiteUser::class);
-        $google->shouldReceive('getId')->andReturn('google-777');
+        $google->shouldReceive('getId')->andReturn($id);
         $google->shouldReceive('getName')->andReturn('Pemilik Asli');
-        $google->shouldReceive('getEmail')->andReturn('korban@gmail.com');
+        $google->shouldReceive('getEmail')->andReturn($email);
         $google->shouldReceive('getRaw')->andReturn(['email_verified' => true]);
         Socialite::shouldReceive('driver->user')->andReturn($google);
+    }
+
+    public function test_akun_email_belum_terverifikasi_disambungkan_ke_google_dan_sandi_lama_dihapus(): void
+    {
+        $user = User::factory()->create([
+            'email' => 'budi@gmail.com',
+            'email_verified_at' => null,
+            'password' => Hash::make('rahasia123'),
+            'google_id' => null,
+        ]);
+        $this->fakeGoogle('google-777', 'Budi@Gmail.com');
 
         $this->get(route('auth.google.callback'))->assertRedirect('/');
 
-        $this->assertNull($old->fresh()->email);
-        $this->assertNull($old->fresh()->google_id);
+        $fresh = $user->fresh();
+        $this->assertSame('google-777', $fresh->google_id);
+        $this->assertNull($fresh->password);
+        $this->assertNotNull($fresh->email_verified_at);
+        $this->assertDatabaseCount('users', 1);
+        $this->assertAuthenticatedAs($fresh);
+    }
 
-        $new = User::where('google_id', 'google-777')->first();
-        $this->assertNotNull($new);
-        $this->assertSame('korban@gmail.com', $new->email);
-        $this->assertAuthenticatedAs($new);
+    public function test_akun_dengan_email_terverifikasi_tetap_menyimpan_sandinya(): void
+    {
+        $user = User::factory()->create([
+            'email' => 'budi@gmail.com',
+            'email_verified_at' => now(),
+            'password' => Hash::make('rahasia123'),
+            'google_id' => null,
+        ]);
+        $this->fakeGoogle('google-777', 'budi@gmail.com');
+
+        $this->get(route('auth.google.callback'))->assertRedirect('/');
+
+        $fresh = $user->fresh();
+        $this->assertSame('google-777', $fresh->google_id);
+        $this->assertTrue(Hash::check('rahasia123', $fresh->password));
+        $this->assertDatabaseCount('users', 1);
     }
 }
