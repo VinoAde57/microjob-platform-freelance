@@ -7,19 +7,20 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     public function up(): void
-    {
+{
+    if (!Schema::hasColumn('users', 'phone')) {
         Schema::table('users', function (Blueprint $table) {
-            $table->string('phone', 20)->nullable()->unique();
-            $table->string('email')->nullable()->change();
+            $table->string('phone', 20)->nullable();
         });
     }
+}
 
-    public function down(): void
-    {
+public function down(): void
+{
+    if (Schema::hasColumn('users', 'phone')) {
         Schema::table('users', function (Blueprint $table) {
-            $table->dropUnique(['phone']);
             $table->dropColumn('phone');
-            $table->string('email')->nullable(false)->change();
         });
     }
+}
 };
