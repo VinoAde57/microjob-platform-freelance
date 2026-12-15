@@ -68,6 +68,7 @@ class ApplicationFlowTest extends TestCase
         $this->assertDatabaseCount('applications', 1);
     }
 
+    
     public function test_lowongan_yang_ditutup_tidak_menerima_lamaran(): void
     {
         $owner = User::factory()->create();
@@ -85,7 +86,9 @@ class ApplicationFlowTest extends TestCase
     {
         $owner = User::factory()->create();
         $worker = User::factory()->create();
-        $job = $this->jobOf($owner, ['deadline' => now()->subDay()->toDateString()]);
+        $job = $this->jobOf($owner, [
+            'deadline' => now()->subDay()->toDateString()
+        ]);
 
         $this->actingAs($worker)
             ->post(route('jobs.apply', $job))
@@ -111,11 +114,14 @@ class ApplicationFlowTest extends TestCase
         $job = $this->jobOf($owner);
 
         $this->actingAs($worker)
-            ->post(route('jobs.apply', $job), ['message' => str_repeat('a', 1001)])
+            ->post(route('jobs.apply', $job), [
+                'message' => str_repeat('a', 1001)
+            ])
             ->assertSessionHasErrors('message');
 
         $this->assertDatabaseCount('applications', 0);
     }
+
 
     public function test_lamaran_yang_sudah_ditarik_tidak_bisa_dikirim_ulang(): void
     {
@@ -267,13 +273,38 @@ class ApplicationFlowTest extends TestCase
     {
         $owner = User::factory()->create();
         $worker = User::factory()->create();
-        $application = $this->applicationOf($this->jobOf($owner), $worker);
+        $otherWorker = User::factory()->create();
+
+        $job = $this->jobOf($owner);
+
+        $application = $this->applicationOf($job, $worker);
+        $otherApplication = $this->applicationOf($job, $otherWorker);
 
         $this->actingAs($owner)
-            ->patch(route('applications.decide', $application), ['status' => 'accepted'])
+            ->patch(route('applications.decide', $application), [
+                'status' => 'accepted',
+            ])
             ->assertSessionHas('success');
 
-        $this->assertSame(Application::STATUS_ACCEPTED, $application->fresh()->status);
+        $this->assertSame(
+            Application::STATUS_ACCEPTED,
+            $application->fresh()->status
+        );
+
+        $this->assertDatabaseHas('contracts', [
+            'application_id' => $application->id,
+            'job_listing_id' => $job->id,
+            'owner_id' => $owner->id,
+            'worker_id' => $worker->id,
+            'status' => 'active',
+        ]);
+
+        $this->assertDatabaseCount('contracts', 1);
+
+        $this->assertSame(
+            Application::STATUS_REJECTED,
+            $otherApplication->fresh()->status
+        );
     }
 
     public function test_owner_dapat_menolak_lamaran(): void

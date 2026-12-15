@@ -1,48 +1,150 @@
+
 <?php
 
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\GoogleAuthController;
+use App\Http\Controllers\PasswordResetController;
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\JobListingController;
+use App\Http\Controllers\ApplicationController;
 use App\Http\Controllers\WorkerSkillController;
+use App\Http\Controllers\ContractController;
 use Illuminate\Support\Facades\Route;
+Route::pattern('job', '[0-9]+');
 
-Route::get('/', [\App\Http\Controllers\HomeController::class, 'index'])->name('home');
+/*
+|--------------------------------------------------------------------------
+| HALAMAN PUBLIK
+|--------------------------------------------------------------------------
+*/
+
+Route::get('/', [HomeController::class, 'index'])->name('home');
+
+Route::resource('jobs', JobListingController::class)
+    ->only(['index', 'show']);
+
+Route::get('/workers/skills', [WorkerSkillController::class, 'directory'])
+    ->name('workers.skills.index');
+
+Route::get('/workers/{worker}', [WorkerSkillController::class, 'show'])
+    ->name('workers.show');
+
+/*
+|--------------------------------------------------------------------------
+| AUTENTIKASI GUEST
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AuthController::class, 'showLogin'])
+        ->name('login');
+
+    Route::post('/login', [AuthController::class, 'login'])
+        ->name('login.store');
+
+    Route::get('/register', [AuthController::class, 'showRegister'])
+        ->name('register');
+
+    Route::post('/register', [AuthController::class, 'register'])
+        ->name('register.store');
+
+    Route::get('/auth/google', [GoogleAuthController::class, 'redirect'])
+        ->name('auth.google');
+
+    Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])
+        ->name('auth.google.callback');
+
+    Route::get('/forgot-password', [PasswordResetController::class, 'showForgot'])
+        ->name('password.request');
+
+    Route::post('/forgot-password', [PasswordResetController::class, 'sendLink'])
+        ->middleware('throttle:5,1')
+        ->name('password.email');
+
+    Route::get('/reset-password/{token}', [PasswordResetController::class, 'showReset'])
+        ->name('password.reset');
+
+    Route::post('/reset-password', [PasswordResetController::class, 'reset'])
+        ->name('password.update');
+});
+
+/*
+|--------------------------------------------------------------------------
+| FITUR KHUSUS USER LOGIN
+|--------------------------------------------------------------------------
+*/
 
 Route::middleware('auth')->group(function () {
-    Route::resource('jobs', JobListingController::class)->only(['create', 'store', 'edit', 'update']);
-});
-Route::resource('jobs', JobListingController::class)->only(['index', 'show']);
-Route::patch('/jobs/{job}/status', [JobListingController::class, 'updateStatus'])->middleware('auth')->name('jobs.status');
-Route::delete('/jobs/{job}/archive', [JobListingController::class, 'archive'])->middleware('auth')->name('jobs.archive');
-Route::post('/jobs/{job}/apply', [\App\Http\Controllers\ApplicationController::class, 'store'])->middleware('auth')->name('jobs.apply');
-Route::get('/applications', [\App\Http\Controllers\ApplicationController::class, 'index'])->middleware('auth')->name('applications.index');
-Route::get('/worker/skills', [WorkerSkillController::class, 'index'])->name('worker.skills.index');
-Route::post('/worker/skills', [WorkerSkillController::class, 'store'])->name('worker.skills.store');
-Route::get('/worker/skills/{skill}/edit', [WorkerSkillController::class, 'edit'])->name('worker.skills.edit');
-Route::patch('/worker/skills/{skill}', [WorkerSkillController::class, 'update'])->name('worker.skills.update');
-Route::delete('/worker/skills/{skill}', [WorkerSkillController::class, 'destroy'])->name('worker.skills.destroy');
-Route::get('/workers/skills', [WorkerSkillController::class, 'directory'])->name('workers.skills.index');
-Route::get('/workers/{worker}', [WorkerSkillController::class, 'show'])->name('workers.show');
+    Route::post('/logout', [AuthController::class, 'logout'])
+        ->name('logout');
 
-Route::patch('/applications/{application}/withdraw', [\App\Http\Controllers\ApplicationController::class, 'withdraw'])->middleware('auth')->name('applications.withdraw');
+    // Manajemen lowongan
+    Route::resource('jobs', JobListingController::class)
+        ->only(['create', 'store', 'edit', 'update']);
 
-Route::get('/jobs/{job}/applicants', [\App\Http\Controllers\ApplicationController::class, 'applicants'])->middleware('auth')->name('jobs.applicants');
-Route::get('/jobs/{job}/applicants/{application}/worker-profile', [\App\Http\Controllers\ApplicationController::class, 'workerProfile'])->name('jobs.applicants.worker-profile');
+    Route::patch('/jobs/{job}/status', [JobListingController::class, 'updateStatus'])
+        ->name('jobs.status');
 
-Route::patch('/applications/{application}/decision', [\App\Http\Controllers\ApplicationController::class, 'decide'])->middleware('auth')->name('applications.decide');
+    Route::delete('/jobs/{job}/archive', [JobListingController::class, 'archive'])
+        ->name('jobs.archive');
 
-Route::middleware('guest')->group(function () {
-    Route::get('/login', [\App\Http\Controllers\AuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [\App\Http\Controllers\AuthController::class, 'login'])->name('login.store');
-    Route::get('/register', [\App\Http\Controllers\AuthController::class, 'showRegister'])->name('register');
-    Route::post('/register', [\App\Http\Controllers\AuthController::class, 'register'])->name('register.store');
-});
+    // Lamaran pekerjaan
+    Route::post('/jobs/{job}/apply', [ApplicationController::class, 'store'])
+        ->name('jobs.apply');
 
-Route::post('/logout', [\App\Http\Controllers\AuthController::class, 'logout'])->middleware('auth')->name('logout');
+    Route::get('/applications', [ApplicationController::class, 'index'])
+        ->name('applications.index');
 
-Route::middleware('guest')->group(function () {
-    Route::get('/auth/google', [\App\Http\Controllers\GoogleAuthController::class, 'redirect'])->name('auth.google');
-    Route::get('/auth/google/callback', [\App\Http\Controllers\GoogleAuthController::class, 'callback'])->name('auth.google.callback');
-});
+    Route::patch('/applications/{application}/withdraw', [ApplicationController::class, 'withdraw'])
+        ->name('applications.withdraw');
 
+    Route::get('/jobs/{job}/applicants', [ApplicationController::class, 'applicants'])
+        ->name('jobs.applicants');
+
+    Route::get('/jobs/{job}/applicants/{application}/worker-profile', [ApplicationController::class, 'workerProfile'])
+        ->name('jobs.applicants.worker-profile');
+
+    Route::patch('/applications/{application}/decision', [ApplicationController::class, 'decide'])
+        ->name('applications.decide');
+
+    // Keahlian worker
+    Route::get('/worker/skills', [WorkerSkillController::class, 'index'])
+        ->name('worker.skills.index');
+
+    Route::post('/worker/skills', [WorkerSkillController::class, 'store'])
+        ->name('worker.skills.store');
+
+    Route::get('/worker/skills/{skill}/edit', [WorkerSkillController::class, 'edit'])
+        ->name('worker.skills.edit');
+
+    Route::patch('/worker/skills/{skill}', [WorkerSkillController::class, 'update'])
+        ->name('worker.skills.update');
+
+    Route::delete('/worker/skills/{skill}', [WorkerSkillController::class, 'destroy'])
+        ->name('worker.skills.destroy');
+
+    // Kontrak dan pekerjaan aktif
+    Route::get('/contracts', [ContractController::class, 'index'])
+        ->name('contracts.index');
+
+    Route::get('/contracts/{contract}', [ContractController::class, 'show'])
+        ->name('contracts.show');
+
+    Route::patch('/contracts/{contract}/complete', [ContractController::class, 'complete'])
+        ->name('contracts.complete');
+
+    Route::get('/active-jobs', [ContractController::class, 'index'])
+        ->name('active-jobs');
+
+    // Pengiriman dan review hasil pekerjaan
+    Route::post('/contracts/{contract}/deliverables', [ContractController::class, 'submitDeliverable'])
+        ->name('contracts.deliverables.store');
+
+    Route::patch('/contracts/{contract}/review', [ContractController::class, 'reviewDeliverable'])
+        ->name('contracts.deliverables.review');
+
+    Route::put('/contracts/{contract}/deliverables/resubmit', [ContractController::class, 'resubmitDeliverable'])
+        ->name('contracts.deliverables.resubmit');
 Route::middleware('guest')->group(function () {
     Route::get('/forgot-password', [\App\Http\Controllers\PasswordResetController::class, 'showForgot'])->name('password.request');
     Route::post('/forgot-password', [\App\Http\Controllers\PasswordResetController::class, 'sendCode'])->middleware('throttle:10,1')->name('password.email');

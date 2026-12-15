@@ -31,12 +31,12 @@ class GoogleAuthController extends Controller
 
         $user = User::where('google_id', $google->getId())->first();
 
-        if (! $user) {
-            if (! $email || ! $verified) {
+        if (!$user) {
+            if (!$email || !$verified) {
                 return $this->fail('Email akun Google belum terverifikasi, jadi tidak bisa dipakai untuk masuk.');
             }
 
-            $user = User::where('email', $email)->first();
+            $existingUser = User::where('email', $email)->first();
 
             if ($user) {
                 $user->google_id = $google->getId();
@@ -50,7 +50,14 @@ class GoogleAuthController extends Controller
                 }
 
                 $user->save();
+            } elseif ($existingUser) {
+                // Akun lama yang sudah terverifikasi tetap dipertahankan.
+                $existingUser->google_id = $google->getId();
+                $existingUser->save();
+
+                $user = $existingUser;
             } else {
+                // Buat akun baru jika email belum digunakan.
                 $user = new User();
                 $user->name = $google->getName() ?: 'Pengguna Google';
                 $user->email = $email;
@@ -68,6 +75,8 @@ class GoogleAuthController extends Controller
 
     private function fail(string $message): RedirectResponse
     {
-        return redirect()->route('login')->withErrors(['google' => $message]);
+        return redirect()->route('login')->withErrors([
+            'google' => $message
+        ]);
     }
 }

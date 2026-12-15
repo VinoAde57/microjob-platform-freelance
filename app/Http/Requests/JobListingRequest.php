@@ -22,4 +22,10 @@ class JobListingRequest extends FormRequest
             'status'      => ['required', 'in:draft,open,closed'],
         ];
     }
+    // Di dalam app/Models/JobListing.php
+public function contracts(): \Illuminate\Database\Eloquent\Relations\HasMany
+{
+    return $this->hasMany(Contract::class);
+}
+
 }
