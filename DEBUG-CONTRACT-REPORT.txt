@@ -1,0 +1,113 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261215171556
+Username: LAPTOP-MPLTJ4EQ\Wafa
+RunAs User: LAPTOP-MPLTJ4EQ\Wafa
+Configuration Name: 
+Machine: LAPTOP-MPLTJ4EQ (Microsoft Windows NT 10.0.26300.0)
+Host Application: C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe -noexit -command try { . "c:\Users\Wafa\AppData\Local\Programs\Microsoft VS Code\c1c08d4bc3\resources\app\out\vs\workbench\contrib\terminal\common\scripts\shellIntegration.ps1" } catch {}
+Process ID: 36836
+PSVersion: 5.1.26100.10248
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10248
+BuildVersion: 10.0.26100.10248
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is DEBUG-CONTRACT-REPORT.txt
+
+======================================
+ DEBUG SISTEM KONTRAK MICROJOB
+======================================
+
+[1] CEK PROJECT
+Project Laravel ditemukan.
+
+[2] CEK PHP DAN COMPOSER
+
+
+
+[3] CEK SYNTAX PHP
+Pemeriksaan syntax selesai.
+
+[4] CEK ROUTE KONTRAK
+  PUT       contracts/{contract}/deliverables/resubmit .............. contracts.deliverables.resubmit › ContractController@resubmitDeliverable
+            ⇂ web
+            ⇂ auth
+  PATCH     contracts/{contract}/review ................................. contracts.deliverables.review › ContractController@reviewDeliverable
+            ⇂ web
+            ⇂ auth
+
+                                                                                                                            Showing [6] routes
+
+[5] CEK MIGRATION
+
+
+[6] CEK FILE KONTRAK
+[ADA] app/Http/Controllers/ContractController.php
+[ADA] app/Models/Contract.php
+[ADA] app/Policies/ContractPolicy.php
+[ADA] routes/web.php
+[ADA] resources/views/contracts
+[ADA] database/migrations
+
+[7] CEK LOGIKA KONTRAK
+
+--- app/Http/Controllers/ContractController.php ---
+
+app\Http\Controllers\ContractController.php:15:    public function index(Request $request)
+app\Http\Controllers\ContractController.php:34:    public function show(Contract $contract)
+app\Http\Controllers\ContractController.php:47:    public function submitDeliverable(Request $request, Contract $contract)
+app\Http\Controllers\ContractController.php:74:            'status' => Contract::STATUS_SUBMITTED,
+app\Http\Controllers\ContractController.php:102:public function reviewDeliverable(Request $request, Contract $contract)
+app\Http\Controllers\ContractController.php:117:        $contract->status === Contract::STATUS_SUBMITTED
+app\Http\Controllers\ContractController.php:149:            'status' => Contract::STATUS_APPROVED,
+app\Http\Controllers\ContractController.php:162:        'status' => Contract::STATUS_REVISION_REQUESTED,
+app\Http\Controllers\ContractController.php:187:        $contract->status === Contract::STATUS_REVISION_REQUESTED
+app\Http\Controllers\ContractController.php:223:        'status' => Contract::STATUS_SUBMITTED,
+
+--- app/Models/Contract.php ---
+app\Models\Contract.php:13:    public const STATUS_ACTIVE = 'active';
+app\Models\Contract.php:14:    public const STATUS_SUBMITTED = 'submitted';
+app\Models\Contract.php:15:    public const STATUS_REVISION_REQUESTED = 'revision_requested';
+app\Models\Contract.php:16:    public const STATUS_APPROVED = 'approved';
+app\Models\Contract.php:29:        'revision_count',
+
+--- routes/web.php ---
+routes\web.php:134:        ->name('contracts.complete');
+
+[8] JALANKAN FEATURE TEST KONTRAK
+
+
+[9] CEK ERROR LOG
+20 baris terakhir Laravel Log:
+#48 C:/Users/Wafa/OneDrive/Desktop/microjob-platform-freelance/vendor/laravel/framework/src/Illuminate/Http/Middleware/ValidatePathEncoding.php(26): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#49 C:/Users/Wafa/OneDrive/Desktop/microjob-platform-freelance/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate/Http/Middleware/ValidatePathEncoding->handle(Object(Illuminate/Http/Request), Object(Closure))
+#50 C:/Users/Wafa/OneDrive/Desktop/microjob-platform-freelance/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(137): Illuminate/Pipeline/Pipeline->Illuminate/Pipeline/{closure}(Object(Illuminate/Http/Request))
+#51 C:/Users/Wafa/OneDrive/Desktop/microjob-platform-freelance/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php(175): Illuminate/Pipeline/Pipeline->then(Object(Closure))
+#52 C:/Users/Wafa/OneDrive/Desktop/microjob-platform-freelance/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php(144): Illuminate/Foundation/Http/Kernel->sendRequestThroughRouter(Object(Illuminate/Http/Request))
+#53 C:/Users/Wafa/OneDrive/Desktop/microjob-platform-freelance/vendor/laravel/framework/src/Illuminate/Foundation/Testing/Concerns/MakesHttpRequests.php(607): Illuminate/Foundation/Http/Kernel->handle(Object(Illuminate/Http/Request))
+#54 C:/Users/Wafa/OneDrive/Desktop/microjob-platform-freelance/vendor/laravel/framework/src/Illuminate/Foundation/Testing/Concerns/MakesHttpRequests.php(397): Illuminate/Foundation/Testing/TestCase->call('POST', 'http://localhos...', Array, Array, Array, Array)
+#55 C:/Users/Wafa/OneDrive/Desktop/microjob-platform-freelance/tests/Feature/EmailAuthTest.php(148): Illuminate/Foundation/Testing/TestCase->post('http://localhos...')
+#56 C:/Users/Wafa/OneDrive/Desktop/microjob-platform-freelance/vendor/phpunit/phpunit/src/Framework/TestCase.php(1667): Tests/Feature/EmailAuthTest->test_pengguna_dapat_keluar()
+#57 C:/Users/Wafa/OneDrive/Desktop/microjob-platform-freelance/vendor/phpunit/phpunit/src/Framework/TestCase.php(519): PHPUnit/Framework/TestCase->runTest()
+#58 C:/Users/Wafa/OneDrive/Desktop/microjob-platform-freelance/vendor/phpunit/phpunit/src/Framework/TestRunner/TestRunner.php(86): PHPUnit/Framework/TestCase->runBare()
+#59 C:/Users/Wafa/OneDrive/Desktop/microjob-platform-freelance/vendor/phpunit/phpunit/src/Framework/TestCase.php(365): PHPUnit/Framework/TestRunner->run(Object(Tests/Feature/EmailAuthTest))
+#60 C:/Users/Wafa/OneDrive/Desktop/microjob-platform-freelance/vendor/phpunit/phpunit/src/Framework/TestSuite.php(369): PHPUnit/Framework/TestCase->run()
+#61 C:/Users/Wafa/OneDrive/Desktop/microjob-platform-freelance/vendor/phpunit/phpunit/src/Framework/TestSuite.php(369): PHPUnit/Framework/TestSuite->run()
+#62 C:/Users/Wafa/OneDrive/Desktop/microjob-platform-freelance/vendor/phpunit/phpunit/src/Framework/TestSuite.php(369): PHPUnit/Framework/TestSuite->run()
+#63 C:/Users/Wafa/OneDrive/Desktop/microjob-platform-freelance/vendor/phpunit/phpunit/src/TextUI/TestRunner.php(64): PHPUnit/Framework/TestSuite->run()
+#64 C:/Users/Wafa/OneDrive/Desktop/microjob-platform-freelance/vendor/phpunit/phpunit/src/TextUI/Application.php(210): PHPUnit/TextUI/TestRunner->run(Object(PHPUnit/TextUI/Configuration/Configuration), Object(PHPUnit/Runner/ResultCache/DefaultResultCache), Object(PHPUnit/Framework/TestSuite))
+#65 C:/Users/Wafa/OneDrive/Desktop/microjob-platform-freelance/vendor/phpunit/phpunit/phpunit(104): PHPUnit/TextUI/Application->run(Array)
+#66 {main}
+"}
+
+======================================
+ DEBUG SELESAI
+======================================
+**********************
+Windows PowerShell transcript end
+End time: 20261215171727
+**********************
