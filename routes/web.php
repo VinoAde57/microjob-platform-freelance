@@ -145,4 +145,9 @@ Route::middleware('auth')->group(function () {
 
     Route::put('/contracts/{contract}/deliverables/resubmit', [ContractController::class, 'resubmitDeliverable'])
         ->name('contracts.deliverables.resubmit');
+Route::middleware('guest')->group(function () {
+    Route::get('/forgot-password', [\App\Http\Controllers\PasswordResetController::class, 'showForgot'])->name('password.request');
+    Route::post('/forgot-password', [\App\Http\Controllers\PasswordResetController::class, 'sendCode'])->middleware('throttle:10,1')->name('password.email');
+    Route::get('/reset-password', [\App\Http\Controllers\PasswordResetController::class, 'showReset'])->name('password.code');
+    Route::post('/reset-password', [\App\Http\Controllers\PasswordResetController::class, 'reset'])->middleware('throttle:20,1')->name('password.update');
 });
