@@ -36,16 +36,15 @@
              style="background-image: linear-gradient(rgba(20,44,78,0.9), rgba(20,44,78,0.9)), url('{{ asset('images/hero-office.jpg') }}')">
         <div class="mx-auto grid max-w-7xl items-center gap-12 px-4 py-20 sm:px-6 md:grid-cols-2 lg:px-8">
             <div class="reveal">
-                <h1 class="text-4xl font-bold leading-tight text-white md:text-5xl">Temukan Pekerjaan Digital atau Pekerja Terbaik.</h1>
+                <h1 class="text-4xl font-bold leading-tight text-white md:text-5xl">Temukan <span style="color: #38bdf8;">Pekerjaan Digital</span> atau Pekerja Terbaik.</h1>
                 <p class="mt-5 max-w-xl text-lg text-[#CBD5E1]">Hubungkan kebutuhan pekerjaanmu dengan talenta yang tepat. Mulai dari tugas sederhana hingga proyek digital.</p>
                 <div class="mt-8 flex flex-wrap gap-3">
                     <a href="{{ route('jobs.index') }}" class="{{ $btn }} {{ $primary }}">Cari Pekerjaan</a>
                     <a href="{{ route('jobs.create') }}" class="{{ $btn }} {{ $ghost }}">Pasang Pekerjaan</a>
                 </div>
             </div>
-            <div class="reveal mx-auto w-full max-w-[460px] overflow-hidden rounded-2xl border border-white/25" style="--d: 150ms">
-                <img src="{{ asset('images/hero-desk.jpg') }}" alt="Ilustrasi meja kerja dengan laptop, buku catatan, dan secangkir kopi"
-                     class="block h-auto w-full" onerror="this.parentElement.classList.add('hidden')">
+            <div class="reveal mx-auto w-full max-w-[460px] overflow-visible" style="--d: 150ms">
+                <x-home.hero-visual />
             </div>
         </div>
     </section>
