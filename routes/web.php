@@ -9,6 +9,7 @@ use App\Http\Controllers\ApplicationController;
 use App\Http\Controllers\WorkerSkillController;
 use App\Http\Controllers\ContractController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\QrisPaymentController;
 
 Route::pattern('job', '[0-9]+');
 
@@ -147,4 +148,13 @@ Route::middleware('auth')->group(function () {
 
     Route::put('/contracts/{contract}/deliverables/resubmit', [ContractController::class, 'resubmitDeliverable'])
         ->name('contracts.deliverables.resubmit');
+    
+    // Pembayaran QRIS
+    Route::middleware('auth')->group(function () {
+    Route::post('/contracts/{contract}/qris', [QrisPaymentController::class, 'create'])->name('contracts.qris.create');
+    Route::get('/contracts/{contract}/qris', [QrisPaymentController::class, 'show'])->name('contracts.qris.show');
+    Route::post('/contracts/{contract}/qris/check', [QrisPaymentController::class, 'checkStatus'])->name('contracts.qris.check');
+    });
+
+     Route::post('/payments/midtrans/webhook', [QrisPaymentController::class, 'handleWebhook'])->name('payments.midtrans.webhook');
 });

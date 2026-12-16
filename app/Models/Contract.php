@@ -74,4 +74,14 @@ class Contract extends Model
     {
         return $this->belongsTo(User::class, 'worker_id');
     }
+
+    public function payments(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(Payment::class, 'contract_id')->latest();
+    }
+
+    public function latestPayment(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(Payment::class, 'contract_id')->latestOfMany();
+    }
 }

@@ -157,9 +157,38 @@
                         </div>
 
                         @if($contract->review_status === 'approved')
-                            <div class="p-4 rounded-xl bg-green-50 border border-green-200 text-sm text-green-800 font-medium">
-                                Hasil pekerjaan telah disetujui oleh owner.
-                            </div>
+                            <div class="p-4 rounded-xl bg-green-50 border border-green-200 text-sm text-green-800 space-y-3">
+                                <p class="font-medium">Hasil pekerjaan telah disetujui oleh owner.</p>
+
+                        @if($contract->status === \App\Models\Contract::STATUS_PAID)
+                             <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-green-200">
+                                <span class="text-xs font-semibold text-emerald-900">
+                                Pembayaran QRIS lunas{{ $contract->paid_at ? ' pada ' . $contract->paid_at->format('d M Y, H:i') : '' }}.
+                             </span>
+                                <a href="{{ route('contracts.qris.show', $contract) }}"
+                                class="px-3.5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold rounded-lg">
+                                Lihat Bukti / Status QRIS
+                              </a>
+                             </div>
+                        @elseif($isOwner)
+                             <div class="flex flex-wrap items-center justify-end gap-3 pt-2 border-t border-green-200">
+                        @if($contract->status === \App\Models\Contract::STATUS_AWAITING_PAYMENT)
+                              <a href="{{ route('contracts.qris.show', $contract) }}"
+                              class="px-4 py-2 bg-white hover:bg-gray-50 text-gray-800 border border-gray-300 text-xs font-semibold rounded-lg">
+                              Buka Halaman QRIS
+                             </a>
+                        @endif
+
+                            <form action="{{ route('contracts.qris.create', $contract) }}" method="POST">
+                         @csrf
+                            <button type="submit"
+                            class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-lg shadow-sm transition">
+                            {{ $contract->status === \App\Models\Contract::STATUS_AWAITING_PAYMENT ? 'Lihat / Buat Ulang QRIS' : 'Bayar dengan QRIS (Rp ' . number_format($contract->amount ?? 0, 0, ',', '.') . ')' }}
+                         </button>
+                      </form>
+                    </div>
+                 @endif
+             </div>
                         @elseif($contract->review_status === 'revision_requested')
                             <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-sm space-y-1">
                                 <p class="font-semibold text-amber-900">Owner meminta revisi hasil pekerjaan:</p>
