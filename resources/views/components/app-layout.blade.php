@@ -32,28 +32,7 @@
     </script>
 </head>
 <body class="bg-[#F5F7FA] text-[#172B4D] font-sans antialiased min-h-screen flex flex-col">
-    <header class="bg-white border-b border-[#E2E8F0]">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            <a href="{{ route('jobs.index') }}" class="text-xl font-bold text-[#142C4E] tracking-tight focus:outline-none focus:ring-2 focus:ring-[#3478F6] rounded">
-                Microjob
-            </a>
-
-            <nav aria-label="Navigasi Utama" class="flex items-center gap-4 sm:gap-6 text-sm font-medium">
-                <a href="{{ route('jobs.index') }}" class="text-[#142C4E] hover:text-[#3478F6] transition-colors">
-                    Cari Pekerjaan
-                </a>
-                <a href="{{ route('jobs.create') }}" class="text-[#64748B] hover:text-[#142C4E] transition-colors">
-                    Pasang Pekerjaan
-                </a>
-                <a href="{{ route('worker.skills.index') }}" class="text-[#64748B] hover:text-[#142C4E] transition-colors">
-                    Keahlian Saya
-                </a>
-                <a href="{{ route('workers.skills.index') }}" class="text-[#64748B] hover:text-[#142C4E] transition-colors">
-                    Keahlian Worker
-                </a>
-            </nav>
-        </div>
-    </header>
+    <x-navigation.navbar />
 
     <main class="flex-1 py-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
