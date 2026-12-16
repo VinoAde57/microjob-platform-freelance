@@ -29,6 +29,12 @@ class ApplicationController extends Controller
             ]);
         }
 
+        if ($job->user_id === $user->id) {
+            return back()->withErrors([
+                'owner' => 'Anda tidak dapat melamar lowongan yang Anda buat sendiri.',
+            ]);
+        }
+
         if (! $job->canAcceptApplications()) {
             return back()->withErrors([
                 'status' => 'Lowongan ini sudah ditutup atau melewati batas waktu dan tidak menerima lamaran baru.',
