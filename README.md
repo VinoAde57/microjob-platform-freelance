@@ -202,8 +202,8 @@ Proyek ini dikerjakan oleh **4 anggota tim** (1 Ketua Tim dan 3 Developer), deng
 
 1. **Clone repositori**
    ```bash
-   git clone https://github.com/<username-atau-org>/<nama-repo>.git
-   cd <nama-repo>
+   git clone https://github.com/VinoAde57/microjob-platform-freelance.git
+   cd microjob-platform-freelance
    ```
 
 2. **Install dependensi PHP**
