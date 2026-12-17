@@ -43,8 +43,8 @@
 
     <footer class="bg-white border-t border-[#E2E8F0] py-6 mt-12">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-sm text-[#64748B]">
-            <p>Microjob — Platform Pekerjaan Digital Terpercaya.</p>
-            <p>Design System v1.0</p>
+            <p>Microjob</p>
+            <p>Demo System v1.0</p>
         </div>
     </footer>
 </body>

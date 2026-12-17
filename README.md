@@ -182,13 +182,11 @@ erDiagram
 Proyek ini dikerjakan oleh **4 anggota tim** (1 Ketua Tim dan 3 Developer), dengan pembagian tanggung jawab penuh minimal 1 tabel utama per anggota (mencakup *migration*, *model & relasi*, *seeder/factory*, *controller*, validasi, hingga antarmuka CRUD):
 
 | No | Nama Anggota | NIM | Peran | Tanggung Jawab Tabel Utama | Akun GitHub |
-| :-: | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | **[Vino Ade C ]** | `[2513020057]` | **Ketua Tim & Full Stack Developer** | `job_listings` & `payment`| `[@VinoAde57]` |
-| 2 | **[Leonardo Yanuarianto]** | `[2513020074]` | **Full Stack Developer** | `applications` | `[@the1975]` |
-| 3 | **[Aziz Adi Purnomo]** | `[2513020025]` | **Full Stack Developer** | `worker_skills` & `skill_assessments` | `[@azizap306]` |
-| 4 | **[Moch. Zaka Shohibul Wafa]** | `[2513020090]` | **Full Stack Developer** | `contracts`| `[@ixelwafa-boop]` |
-
-> **Catatan:** Silakan ganti teks di dalam tanda kurung siku `[...]` dengan Nama Lengkap, NIM, dan username GitHub masing-masing anggota tim.
+| :-: | :-- | :-- | :-- | :-- | :-- |
+| 1 | **Vino Ade C** | `2513020057` | **Ketua Tim & Full Stack Developer** | `job_listings` & `payment` | [@VinoAde57](https://github.com/VinoAde57) |
+| 2 | **Leonardo Yanuarianto** | `2513020074` | **Full Stack Developer** | `applications` | [@the1975](https://github.com/the1975) |
+| 3 | **Aziz Adi Purnomo** | `2513020025` | **Full Stack Developer** | `worker_skills` & `skill_assessments` | [@azizap306](https://github.com/azizap306) |
+| 4 | **Moch. Zaka Shohibul Wafa** | `2513020090` | **Full Stack Developer** | `contracts` | [@ixelwafa-boop](https://github.com/ixelwafa-boop) |
 
 ---
 
@@ -224,7 +222,7 @@ Proyek ini dikerjakan oleh **4 anggota tim** (1 Ketua Tim dan 3 Developer), deng
    DB_CONNECTION=mysql
    DB_HOST=127.0.0.1
    DB_PORT=3306
-   DB_DATABASE=microjob
+   DB_DATABASE=microjob_platform
    DB_USERNAME=root
    DB_PASSWORD=
    ```
