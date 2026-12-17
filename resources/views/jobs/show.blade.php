@@ -98,6 +98,7 @@
                 </div>
             </dl>
 
+            @cannot('update', $job)
             <div class="mt-6 pt-6 border-t border-[#E2E8F0]">
                 @if ($job->canAcceptApplications())
                     <form action="{{ route('jobs.apply', $job) }}" method="POST">
@@ -114,6 +115,7 @@
                     </div>
                 @endif
             </div>
+            @endcannot
         </aside>
     </div>
 </x-app-layout>

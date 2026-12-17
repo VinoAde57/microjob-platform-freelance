@@ -372,4 +372,29 @@ class ApplicationFlowTest extends TestCase
 
         $this->assertSame(Application::STATUS_ACCEPTED, $application->fresh()->status);
     }
+
+    public function test_owner_tidak_bisa_melamar_lowongannya_sendiri(): void
+    {
+        $owner = User::factory()->create();
+        $job = $this->jobOf($owner);
+
+        $this->actingAs($owner)
+            ->post(route('jobs.apply', $job))
+            ->assertSessionHasErrors('owner');
+
+        $this->assertDatabaseCount('applications', 0);
+    }
+
+    public function test_owner_tetap_bisa_melamar_lowongan_milik_orang_lain(): void
+    {
+        $owner = User::factory()->create();
+        $other = User::factory()->create();
+        $job = $this->jobOf($other);
+
+        $this->actingAs($owner)
+            ->post(route('jobs.apply', $job))
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('applications', ['job_listing_id' => $job->id, 'user_id' => $owner->id]);
+    }
 }
